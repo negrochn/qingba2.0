@@ -1,7 +1,6 @@
 /* 数据管理页 - WeUI 风格，组件原语见全局 app.wxss（.weui-cells / .weui-cell 等） */
-page {
-  background: var(--bg);
-}
+/* 不在此覆写 page 背景：--bg 挂在 .container 的 dm-auto 类上，page 节点永远解析到
+   浅色基础值，深色下会顶掉 app.wxss 的 page 深色兜底（nav 下方/回弹区露白条） */
 
 /* ===== 数据说明卡 ===== */
 .db-intro {

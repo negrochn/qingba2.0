@@ -7,7 +7,7 @@
         <text class="stage-picker-arrow">▾</text>
       </view>
     </picker>
-    <!-- 该阶段摘要：共 X 天 · Y 条 · 累计 Z（熏听折算口径，与我的统计页一致） -->
+    <!-- 该阶段摘要：X条，Z小时（熏听折算口径，与我的统计页一致） -->
     <view class="record-summary" wx:if="{{summary}}">{{summary}}</view>
     <view class="overview-add" bindtap="goBackfill">
       <text class="overview-add-icon">＋</text>

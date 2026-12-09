@@ -133,11 +133,13 @@ function normalizeDay(day) {
   return ok ? s : ''
 }
 
-// 由日期字符串构造时间戳（该日 12:00），供补录记录排序与展示使用
+// 由日期字符串构造时间戳（该日 22:00），供补录记录排序与展示使用。
+// 22:00 是「睡前补记」锚点：补录多在当天收尾时发生，时间戳落在晚段比正午更贴近直觉，
+// 也天然排在当天真实打卡时段之后；避开 23:59 这类贴日期边界的怪时间。
 // 显式用年月日构造，避免 iOS 对 "YYYY-MM-DD" 字符串解析不一致
 function dayToTimestamp(day) {
   const parts = String(day).split('-').map(Number)
-  return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0).getTime()
+  return new Date(parts[0], parts[1] - 1, parts[2], 22, 0, 0).getTime()
 }
 
 function genId() {
@@ -445,7 +447,7 @@ function saveAll(data, source) {
 
 // 新增打卡记录
 // opts: { day?, stageId, stageName, groupKey, groupLabel, resourceId, resourceName, durationMinutes, remark, backfilled? }
-// day 缺省为今天；传入历史日期（YYYY-MM-DD）即为补录：timestamp 定在该日 12:00 并打 backfilled 标记
+// day 缺省为今天；传入历史日期（YYYY-MM-DD）即为补录：timestamp 定在该日 22:00 并打 backfilled 标记
 // @returns {Object|null} 成功返回记录，保存失败返回 null
 function addCheckin(opts) {
   const o = opts || {}
@@ -959,7 +961,7 @@ function getCheckinById(id) {
 // opts: { day, stageId, stageName, groupKey, groupLabel, resourceId, resourceName, durationMinutes, remark }
 // 语义约定：
 // - 日期未变：保留原 timestamp（只改时长/备注时不应改动展示时间）
-// - 日期改变：改到今天用 Date.now()，改到历史日期用该日 12:00（与 addCheckin 的补录口径一致）
+// - 日期改变：改到今天用 Date.now()，改到历史日期用该日 22:00（与 addCheckin 的补录口径一致）
 // - backfilled 仅在日期改变时按新日期重算；日期不变继承原值——改备注/时长不应改变
 //   记录的补录性质（昨天正常打卡的记录改完备注不能变成「补录」，反之补录记录改备注
 //   也不该丢标）；改到今天清标，改到历史日期打标

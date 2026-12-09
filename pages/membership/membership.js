@@ -11,7 +11,9 @@ Page({
     isMember: false,
     // 邀请码兑换弹层
     redeemVisible: false,
-    redeemCode: ''
+    redeemCode: '',
+    // 自动备份引导弹层（购买 / 兑换成功后一次性，只对从未设置过开关的用户弹出）
+    guideVisible: false
   },
 
   onLoad() {
@@ -43,8 +45,37 @@ Page({
       onDone: () => {
         this._payBusy = false;
         this.refreshEntitlement(); // 开通成功：状态卡 / 按钮即时翻转
+        this.maybeShowAutoGuide(); // 刚为数据安全付费：一次性引导开启自动备份
       }
     });
+  },
+
+  // ===== 会员自动备份引导弹层（购买 / 兑换成功后一次性）：先讲清「云端只留最新一份，
+  // 多设备会互相覆盖」再让用户显式选择——开启与暂不都写显式偏好，「从未设置」态从此
+  // 消失，引导永不再弹；云端快照模型无法安全地静默默认开（见 cloudBackup.js 段头注释） =====
+
+  // 购买 / 兑换成功后调用：从未设置过开关才弹（显式开/关过的用户已做过选择，不打扰）
+  maybeShowAutoGuide() {
+    if (cloudBackup.shouldPromptAutoBackup()) this.setData({ guideVisible: true });
+  },
+
+  // 弹层关闭（X / 遮罩）：不落偏好，保持「从未设置」——引导只在购买/兑换时刻出现一次
+  closeAutoGuide() {
+    this.setData({ guideVisible: false });
+  },
+
+  // 选「开启」：写显式开 + 立即建云端基线快照（与数据管理页开关的开启路径完全一致）
+  confirmAutoGuide() {
+    this.setData({ guideVisible: false });
+    cloudBackup.setAutoBackupEnabled(true);
+    cloudBackup.startAutoBackup();
+    wx.showToast({ title: '已开启自动备份', icon: 'success' });
+  },
+
+  // 选「暂不开启」：写显式关——按「显式选择永不再问」的口径，之后在数据管理页可随时手动开启
+  skipAutoGuide() {
+    this.setData({ guideVisible: false });
+    cloudBackup.setAutoBackupEnabled(false);
   },
 
   // ===== 邀请码兑换 =====
@@ -77,6 +108,7 @@ Page({
         if (result && result.ok) {
           this.setData({ redeemVisible: false, redeemCode: '' });
           this.refreshEntitlement(); // 升永久：状态卡与按钮即时翻转
+          this.maybeShowAutoGuide(); // 兑换升永久同享自动备份引导
         }
       }
     });

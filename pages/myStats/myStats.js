@@ -1,6 +1,7 @@
 // 我的统计：跨阶段个人总览（模仿 iHour「我的统计」页，WeUI 白卡分组）
 // 个人统计页：总览（KPI）+ 每日统计（环形图）+ 时间趋势 + 投入分布。
-// 聚合：全部按顶部所选阶段统计（_stageSummary 一次 getAll）；「天 × 资源」矩阵页面内自建一次，
+// 聚合：默认按顶部所选阶段统计；「全部阶段」= 当前路线全部阶段之和（靠 stageId 白名单限定路线），
+// 二者均由 _stageSummary 一次 getAll；「天 × 资源」矩阵页面内自建一次，
 // 趋势堆叠 / 每日统计 / 范围分布全由矩阵派生，不逐项读存储。
 // 图表：每日/分布环形图、趋势堆叠柱与分组时长雷达走 ECharts（utils/echarts 定制构建，含 pie/bar/radar）。
 // 口径：全部按有效分钟（durationMinutes × factor，熏听折算），与统计页 / 晋级一致。
@@ -15,6 +16,10 @@ const WxCanvas = require('../../utils/wx-canvas')
 const decoBox = require('../../utils/decoBox')
 
 // ===== 常量 =====
+
+// 阶段选择器哨兵：「全部阶段」= 当前路线全部阶段之和
+// 记录不带 routeId，两条路线仅靠 stage_id 前缀隔离，故聚合时须用当前路线 stageId 白名单限定
+const ALL_STAGES_ID = '__all_stages__'
 
 // 图表色板（iHour 口径）：按资源「首次打卡顺序」循环赋色——
 // 第 1 个出现的资源=红、第 2 个=蓝……第 6 个循环回红，同一资源在所有图表永远同色。
@@ -86,9 +91,10 @@ Page({
     kpi: {},
     daily: { label: '', canNext: false, legend: [] },
     trend: { mode: 'day7' },
-    stageNames: [],     // picker 的 range
+    stageNames: [],     // picker 的 range（首位为「全部阶段」）
     stageIndex: 0,
     stageName: '',
+    isAllStages: false, // 当前是否为「全部阶段」口径（成绩单入口等据此隐藏）
     dist: { scope: 'all', periodLabel: '', canNext: false, top: null, tail: [] },
     dex: null,                          // 我的图鉴（卡6）：decoBox.collection() 聚合结果
     dexStrip: { items: [], more: 0, collapsed: false }    // 精简橱窗：已收集图标 +（>8 个时折叠出的）+N 格
@@ -131,6 +137,16 @@ Page({
 
   // ===== 数据聚合 =====
 
+  // 当前口径是否纳入该条记录：单阶段精确匹配；「全部阶段」按当前路线 stageId 白名单匹配
+  // （矩阵与阶段汇总两处必须走同一判断，否则各卡数字会打架）
+  _matchStage(r) {
+    if (!r) return false
+    if (this._selStageId === ALL_STAGES_ID) {
+      return (this._routeStageIds || []).indexOf(r.stageId) >= 0
+    }
+    return r.stageId === this._selStageId
+  },
+
   // 「天 × 资源」有效分钟矩阵：每日回顾 / 趋势堆叠 / 范围分布全由它派生
   // （阶段汇总的 days 只有天总量，堆叠柱需要资源维度）
   _buildMatrix() {
@@ -141,7 +157,7 @@ Page({
         const list = all[day]
         if (!Array.isArray(list)) continue
         for (const r of list) {
-          if (!r || r.stageId !== this._selStageId) continue
+          if (!this._matchStage(r)) continue
           const f = typeof r.factor === 'number' ? r.factor : 1
           const m = (Number(r.durationMinutes) || 0) * f
           if (m <= 0) continue
@@ -179,14 +195,16 @@ Page({
     return { total: Math.round(total), segs }
   },
 
-  // ===== 阶段选择（与数据统计页同款：全页按所选阶段统计） =====
+  // ===== 阶段选择（全页按所选阶段统计；「全部阶段」按当前路线全部阶段聚合） =====
 
   _initStageOptions() {
     this._loadedRouteId = checkin.getCurrentRouteId()
-    const stageOptions = (checkin.getCurrentRoute().stages || []).map(x => ({
-      stage_id: x.stage_id,
-      stage_name: x.stage_name
-    }))
+    const routeStages = (checkin.getCurrentRoute().stages || [])
+    this._routeStageIds = routeStages.map(x => x.stage_id)
+    // 第 0 项为哨兵，其余是当前路线的真实阶段
+    const stageOptions = [{ stage_id: ALL_STAGES_ID, stage_name: '全部阶段' }].concat(
+      routeStages.map(x => ({ stage_id: x.stage_id, stage_name: x.stage_name }))
+    )
     let idx = -1
     const cur = checkin.getCurrentStage()
     if (cur) idx = stageOptions.findIndex(x => x.stage_id === cur.id)
@@ -200,14 +218,15 @@ Page({
       }
       idx = stageOptions.findIndex(x => hasData[x.stage_id])
     }
-    if (idx < 0) idx = 0
+    if (idx < 0) idx = stageOptions.length > 1 ? 1 : 0   // 第 0 项是哨兵，回退到首个真实阶段
     const sel = stageOptions[idx] || null
     this._selStageId = sel ? sel.stage_id : ''
     this.setData({
       stageOptions,
       stageNames: stageOptions.map(x => x.stage_name),
       stageIndex: idx,
-      stageName: sel ? sel.stage_name : ''
+      stageName: sel ? sel.stage_name : '',
+      isAllStages: this._selStageId === ALL_STAGES_ID
     })
   },
 
@@ -216,11 +235,16 @@ Page({
     const opts = this.data.stageOptions || []
     if (!opts[idx] || opts[idx].stage_id === this._selStageId) return
     this._selStageId = opts[idx].stage_id
-    this.setData({ stageIndex: idx, stageName: opts[idx].stage_name })
+    this.setData({
+      stageIndex: idx,
+      stageName: opts[idx].stage_name,
+      isAllStages: this._selStageId === ALL_STAGES_ID
+    })
     this._refresh()
   },
 
-  // 按阶段汇总（结构与 getOverallSummary 对齐：KPI / 分布周期直接复用）
+  // 按当前口径汇总（结构与 getOverallSummary 对齐：KPI / 分布周期直接复用）
+  // stageId 参数保留兼容调用，实际口径由 _selStageId / _matchStage 决定
   _stageSummary(stageId) {
     const days = {}
     const daySet = {}
@@ -234,8 +258,9 @@ Page({
         const list = all[day]
         if (!Array.isArray(list)) continue
         for (const r of list) {
-          if (!r || r.stageId !== stageId) continue
+          if (!this._matchStage(r)) continue
           const eff = checkin.effectiveMinutes(r)
+          if (eff <= 0) continue   // 与 _buildMatrix 同口径：熏听 0 分钟不计入记录数 / 打卡天数
           totalRecords += 1
           totalMinutes += eff
           days[day] = (days[day] || 0) + eff
@@ -265,6 +290,22 @@ Page({
       byGroup: Object.keys(byGroup)
         .map(key => ({ key, name: byGroup[key].name, minutes: Math.round(byGroup[key].minutes) }))
     }
+  },
+
+  // 读完次数 KPI：单阶段走现成接口；「全部阶段」只累加当前路线各阶段（读次数 key = stageId|groupKey|resourceId）
+  _totalReads() {
+    if (this._selStageId !== ALL_STAGES_ID) {
+      return checkin.totalReadCountByStage(this._selStageId)
+    }
+    const counts = checkin.getReadCounts() || {}
+    let n = 0
+    ;(this._routeStageIds || []).forEach(sid => {
+      const prefix = sid + '|'
+      Object.keys(counts).forEach(k => {
+        if (k.indexOf(prefix) === 0) n += Number(counts[k]) || 0
+      })
+    })
+    return n
   },
 
   // 连续打卡天数（按阶段统计：以该阶段最后一条记录日为基准往回连算，而非当日——
@@ -298,9 +339,9 @@ Page({
     const kpi = {
       records: String(sum.totalRecords),
       hours: fmtHoursNum(sum.totalMinutes),
-      // 打卡天数 = 该阶段有记录的日子数（非连续段）
+      // 打卡天数 = 当前口径下有记录的日子数（非连续段）
       days: String(Object.keys(sum.days || {}).length),
-      reads: String(checkin.totalReadCountByStage(this._selStageId))
+      reads: String(this._totalReads())
     }
 
     // ---- 分布周期：每次刷新按当前阶段重置（默认停在最后打卡所在年；月/周在 _buildDistVM 惰性默认）----
@@ -510,8 +551,9 @@ Page({
   // 不用 snapshot 整页截图：webview 渲染器不支持（仅 skyline），takeSnapshot 直接报错。
   // 回传 out：{ daily/trend/dist: { path, title } | { error } | { disabled: true } }
 
-  // 进入成绩单页（周打卡矩阵），沿用当前所选阶段
+  // 进入成绩单页（周打卡矩阵），沿用当前所选阶段；「全部阶段」无对应成绩单，入口隐藏
   onReportTap() {
+    if (this._selStageId === ALL_STAGES_ID) return
     wx.navigateTo({ url: '/pages/reportCard/reportCard?stageId=' + (this._selStageId || '') })
   },
 
@@ -534,8 +576,12 @@ Page({
     wx.navigateTo({ url: '/pages/decoDex/decoDex' })
   },
 
-  // 空态引导：去成绩单开第一盒（沿用当前所选阶段）
+  // 空态引导：去成绩单开第一盒（沿用当前所选阶段；「全部阶段」无成绩单，提示先切回单阶段）
   onDexReport() {
+    if (this._selStageId === ALL_STAGES_ID) {
+      wx.showToast({ title: '请先切换到单个阶段', icon: 'none' })
+      return
+    }
     this.onReportTap()
   },
 
@@ -602,6 +648,7 @@ Page({
             ...common,
             canvas: poster,
             title: '投入趋势',
+            subText: this.data.isAllStages ? '全部阶段' : '',
             tabs: { items: ['最近7天', '按周', '按月', '按年'], active: modeIdx },
             chartImg: r.tempFilePath
           }, (fp, err) => {
@@ -628,7 +675,8 @@ Page({
             canvas: poster,
             title: '投入分布',
             tabs: { items: ['全部', '年', '月', '周'], active: ['all', 'year', 'month', 'week'].indexOf(dist.scope) },
-            subText: isAll ? `在 QingBa2.0 记录时间的 ${dist.totalDays} 天` : dist.periodLabel,
+            subText: (this.data.isAllStages ? '全部阶段 · ' : '')
+              + (isAll ? `在 QingBa2.0 记录时间的 ${dist.totalDays} 天` : dist.periodLabel),
             chartImg: r.tempFilePath,
             legend: rg
           }, (fp, err) => {
@@ -1074,7 +1122,29 @@ _renderDist() {
     const stageId = this._selStageId
     const valByKey = {}
     ;(this._ringData || []).forEach(d => { if (d && d.key) valByKey[d.key] = d.value })
-    const candidate = stageId ? resources.getStageGroupKeys(stageId).slice() : []
+    let candidate = []
+    if (stageId === ALL_STAGES_ID) {
+      // 「全部阶段」：当前路线各阶段分组的并集；按 GROUP_ORDER 稳定排序，
+      // 非标准 key（大循环中文分组）按首次出现顺序殿后，避免切换口径时轴序跳动
+      ;(this._routeStageIds || []).forEach(sid => {
+        candidate = candidate.concat(resources.getStageGroupKeys(sid) || [])
+      })
+      const order = {}
+      resources.GROUP_ORDER.forEach((k, i) => { order[k] = i })
+      const seen = {}
+      candidate = candidate.filter(k => {
+        if (seen[k]) return false
+        seen[k] = true
+        return true
+      })
+      let extra = resources.GROUP_ORDER.length
+      const rank = {}
+      candidate.forEach(k => { if (order[k] === undefined) rank[k] = extra++ })
+      candidate.sort((a, b) =>
+        (order[a] !== undefined ? order[a] : rank[a]) - (order[b] !== undefined ? order[b] : rank[b]))
+    } else if (stageId) {
+      candidate = resources.getStageGroupKeys(stageId).slice()
+    }
     Object.keys(valByKey).forEach(k => {
       if (candidate.indexOf(k) < 0) candidate.push(k)
     })

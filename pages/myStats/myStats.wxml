@@ -10,7 +10,7 @@
     </picker>
     <!-- 成绩单：进入周打卡矩阵页；分享：进入分享详情页，可选导出 每日统计 / 投入趋势 / 投入分布 -->
     <view class="head-actions">
-      <text class="head-link" bindtap="onReportTap"><text class="head-link__icon iconfont icon-upstage"></text>成绩单</text>
+      <text class="head-link" wx:if="{{!isAllStages}}" bindtap="onReportTap"><text class="head-link__icon iconfont icon-upstage"></text>成绩单</text>
       <text class="head-link" bindtap="onShareTap"><text class="head-link__icon iconfont icon-share"></text>分享</text>
     </view>
   </view>
@@ -184,7 +184,8 @@
 
     <!-- 空态引导：catchtap 防止冒泡进详情页（此处可带所选阶段直达成绩单） -->
     <view class="dex-empty" wx:if="{{!dex.got}}" catchtap="onDexReport">
-      <text>还没有开过盲盒，去成绩单开第一盒 ›</text>
+      <text wx:if="{{isAllStages}}">切换到单个阶段后，去成绩单开第一盒 ›</text>
+      <text wx:else>还没有开过盲盒，去成绩单开第一盒 ›</text>
     </view>
   </view>
 

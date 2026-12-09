@@ -12,7 +12,7 @@ Page({
     stageNames: [],      // picker 的 range
     stageIndex: 0,
     stageName: '',
-    summary: '',         // 该阶段摘要：共 X 天 · Y 条 · 累计 Z
+    summary: '',         // 该阶段摘要：X条，Z小时
     // 滑动状态
     _touchStartX: 0,
     _touchStartY: 0,
@@ -91,7 +91,6 @@ Page({
     // （两路线 stage_id 命名空间隔离，不会串数据），已存记录零迁移
     const all = checkin.getAll()
     const rows = []
-    const daySet = {}
     let count = 0
     let totalMinutes = 0
     for (const day in all) {
@@ -99,7 +98,6 @@ Page({
       if (!Array.isArray(list)) continue
       for (const r of list) {
         if (!r || r.stageId !== selId) continue
-        daySet[day] = true
         count += 1
         totalMinutes += checkin.effectiveMinutes(r)
         rows.push(r)
@@ -127,7 +125,7 @@ Page({
     })
     // 摘要口径与我的统计页一致：时长按熏听折算后的有效时长（仅到小时，1 位小数）
     const summary = count
-      ? `${count} 条 · ${Object.keys(daySet).length} 天 · ${this._fmtHours(totalMinutes)}`
+      ? `${count}条，${this._fmtHours(totalMinutes)}`
       : ''
 
     this.setData({ records, summary })

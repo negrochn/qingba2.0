@@ -761,8 +761,13 @@ function _saveStateFromPayload(json, updatedAt) {
 // 脏标记等下次变更/退后台重试。全量快照模型幂等，防抖窗口内连续变更只传最后一次；
 // 会员在云端闸门天然放行（不耗广告点数、无频控），服务端指纹去重让内容未变的
 // 重复上传零成本。非会员即使开关残留开启（会员过期场景），云端闸门仍兜底拦截。
+// 为什么不「会员默认开」（试过又撤回）：云端每账号只保留最新一份快照，而同一微信
+// 账号的手机 / iPad 可同时在线、换新机更是先后两台——静默默认开会把「新机空数据
+// 首传覆盖云端历史」「双端各打卡互踩」从用户知情的选择变成无声事故。改为购买 /
+// 兑换成功时一次性显式引导（pages/membership 的引导弹层，讲清覆盖风险再选）；
+// 开关即显式二值，用户随时可在数据管理页改
 
-const AUTO_KEY = 'qingba_cloud_autobackup' // 开关持久化（家庭级，带 dev 前缀隔离）
+const AUTO_KEY = 'qingba_cloud_autobackup' // 开关持久化（家庭级，带 dev 前缀隔离）；true/false=显式选择
 const AUTO_DEBOUNCE_MS = 3 * 1000
 
 let _autoTimer = null
@@ -941,10 +946,17 @@ function flushAutoBackupOnHide() {
 }
 
 // 开启开关瞬间：置脏并立即执行一轮，不等防抖——当场建立云端基线快照
+// （购买 / 兑换成功后的引导弹层选「开启」也走这里，路径与备份页开关一致）
 function startAutoBackup() {
   _autoDirty = true
   if (_autoTimer) { clearTimeout(_autoTimer); _autoTimer = null }
   _autoKick()
+}
+
+// 引导弹层用：开关是否「从未设置」（显式开/关都算已做过选择，不再弹）；调用方保证会员态
+function shouldPromptAutoBackup() {
+  const pref = _get(AUTO_KEY)
+  return pref !== true && pref !== false
 }
 
 // 订阅数据变更总线（模块加载即挂一次）：数据层只管 notify，不感知备份逻辑
@@ -1126,6 +1138,7 @@ module.exports = {
   redeemCode,
   isAutoBackupOn,
   setAutoBackupEnabled,
+  shouldPromptAutoBackup,
   startAutoBackup,
   flushAutoBackupOnHide,
   suspendAutoBackup

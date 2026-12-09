@@ -56,3 +56,21 @@
 .redeem-input-ph {
   color: var(--text3);
 }
+
+/* ===== 自动备份引导弹层（购买 / 兑换成功后一次性） ===== */
+.guide-body {
+  padding: 8rpx 0 16rpx;
+}
+
+.guide-text {
+  font-size: calc(30rpx * var(--fs, 1));
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+/* 覆盖风险段：正文满色重与首段拉开一档，首段用弱一档的描述色——
+   引导的核心价值是让用户带着「多设备会覆盖」的认知做选择，风险段不能比首段弱 */
+.guide-text_wide {
+  margin-top: 16rpx;
+  color: var(--text);
+}

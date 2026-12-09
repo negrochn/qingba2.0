@@ -99,3 +99,23 @@
     <button class="weui-btn weui-btn_primary" bindtap="confirmRedeem">兑换</button>
   </view>
 </half-sheet>
+
+<!-- 自动备份引导弹层（购买 / 兑换成功后一次性）：覆盖风险讲在前，选择才知情；
+     「开启 / 暂不开启」均落显式偏好（引导永不再弹），仅右上关闭不落偏好 -->
+<half-sheet
+  show="{{guideVisible}}"
+  title="开启自动备份"
+  font-class="{{fontClass}}"
+  dark-class="{{darkClass}}"
+  footer="{{true}}"
+  bind:close="closeAutoGuide"
+>
+  <view class="guide-body">
+    <view class="guide-text">开启后，打卡、修改、补录会自动同步到云端，无需再手动备份。</view>
+    <view class="guide-text guide-text_wide">注意：云端只保留最新一份快照。同一微信账号的手机 / iPad 同时使用、或更换新手机时，请先在数据管理页恢复云端数据，并只在主力设备开启，避免互相覆盖。</view>
+  </view>
+  <view slot="footer" class="weui-btn-area_inline">
+    <button class="weui-btn weui-btn_default" bindtap="skipAutoGuide">暂不开启</button>
+    <button class="weui-btn weui-btn_primary" bindtap="confirmAutoGuide">开启</button>
+  </view>
+</half-sheet>

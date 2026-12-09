@@ -15,7 +15,8 @@
   <view class="weui-cells">
     <!-- 自动备份（会员专属开关，默认关闭）：仅会员可见，非会员整行不展示——
          本页是纯工具页，需要会员的自会去会员中心买，此处不占位引导（转化交给
-         tips 里的「永久会员」链接与备份被拦时的解锁弹层）；
+         tips 里的「永久会员」链接与备份被拦时的解锁弹层）；购买 / 兑换成功时
+         会员中心页会弹一次引导（见 pages/membership）；
          开启后打卡/修改/删除等数据变更经 3s 防抖自动上云（调度收口 utils/cloudBackup.js） -->
     <view class="weui-cell" wx:if="{{isMember}}">
       <view class="weui-cell__bd">
