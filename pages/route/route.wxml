@@ -1,31 +1,16 @@
 <view class="container route-page {{fontClass}} {{darkClass}}">
-
-  <!-- 顶部：当前孩子（仅多孩显示）+ 当前阶段（层级语义：为谁学 → 学到哪 → 怎么走） -->
   <view class="weui-cells">
-    <!-- 当前孩子 cell：点击弹切换弹层（纯切换）；标准 access 结构（无头像/CTA，箭头表意） -->
-    <view
-      class="weui-cell weui-cell_access"
-      wx:if="{{isMultiChild}}"
-      bindtap="openChildSheet"
-      hover-class="current-cell-hover"
-    >
+    <view class="weui-cell weui-cell_access" wx:if="{{isMultiChild}}" bindtap="openChildSheet"
+      hover-class="current-cell-hover">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text">{{activeChildName}}</view>
         <view class="weui-cell__desc">{{activeChildSummaryText}}</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
-
-    <!-- 当前阶段 cell：右侧为当前阶段进度；未设置时引导去选择 -->
     <block wx:if="{{currentCard}}">
-      <view
-        class="weui-cell weui-cell_access current-cell"
-        data-index="{{currentStageIndex}}"
-        bindtap="toStage"
-        hover-class="current-cell-hover"
-      >
+      <view class="weui-cell weui-cell_access current-cell" data-index="{{currentStageIndex}}" bindtap="toStage"
+        hover-class="current-cell-hover">
         <view class="weui-cell__bd">
           <view class="weui-cell__bd_text">{{currentCard.name}}</view>
           <view class="weui-cell__desc" wx:if="{{currentCard.targetText}}">目标 {{currentCard.targetText}}</view>
@@ -36,14 +21,8 @@
         </view>
       </view>
     </block>
-
-    <!-- 未设置当前阶段：引导去选择，作为路线的起点 -->
     <block wx:else>
-      <view
-        class="weui-cell weui-cell_access"
-        bindtap="goStagePicker"
-        hover-class="current-cell-hover"
-      >
+      <view class="weui-cell weui-cell_access" bindtap="goStagePicker" hover-class="current-cell-hover">
         <view class="weui-cell__bd">
           <view class="weui-cell__bd_text route-unset">未设置</view>
           <view class="weui-cell__desc">选择一个阶段作为起点</view>
@@ -55,18 +34,10 @@
       </view>
     </block>
   </view>
-
-  <!-- 路线时间线（标题保留：下面是多行列表，标题有分组语义） -->
   <view class="weui-cells__title">学习路线</view>
   <view class="weui-cells">
-    <view
-      class="weui-cell weui-cell_access route-cell {{item._state === 'current' ? 'current-cell' : ''}}"
-      wx:for="{{stages}}"
-      wx:key="stage_id"
-      id="stage-{{index}}"
-      data-index="{{index}}"
-      bindtap="toStage"
-    >
+    <view class="weui-cell weui-cell_access route-cell {{item._state === 'current' ? 'current-cell' : ''}}"
+      wx:for="{{stages}}" wx:key="stage_id" id="stage-{{index}}" data-index="{{index}}" bindtap="toStage">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text route-name">
           {{item.stage_name}}
@@ -84,29 +55,18 @@
           </view>
         </view>
       </view>
-
       <view class="weui-cell__ft">
-        <!-- 仅保留右侧时间线（节点 + 连接线） -->
         <view class="route-node-wrap">
           <view class="route-node {{item._state}}">
             <text wx:if="{{item._state === 'current'}}" class="iconfont icon-right"></text>
             <text wx:elif="{{item._state === 'done'}}" class="iconfont icon-check"></text>
             <text wx:elif="{{item._state === 'locked'}}" class="iconfont icon-lock"></text>
-            <!-- optional（调整支线）：中性虚线节点，不显示锁 -->
           </view>
           <view class="route-node-line" wx:if="{{index < stageCount - 1}}"></view>
         </view>
       </view>
     </view>
   </view>
-
 </view>
-
-<!-- 切换孩子弹层（纯切换）：切换后 loadCurrentStage 整体重建 -->
-<child-picker
-  show="{{childSheetVisible}}"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  bind:close="closeChildSheet"
-  bind:changed="onChildChanged"
-/>
+<child-picker show="{{childSheetVisible}}" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  bind:close="closeChildSheet" bind:changed="onChildChanged" />

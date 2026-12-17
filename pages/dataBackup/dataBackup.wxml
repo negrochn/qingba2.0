@@ -1,36 +1,21 @@
 <view class="container {{fontClass}} {{darkClass}}">
-
-  <!-- 数据说明卡三态（标题/描述由页面 refreshBackupState 计算）：云端快照 > 文件备份 > 数据保存在本机；
-       无云时展示丢失风险告知（转化位，不可省）；已有云端快照时只留状态行——
-       快照详情已在下方「立即备份」副文案，desc 属重复教育 -->
   <view class="db-intro">
     <view class="db-intro__title">{{backupTitle}}</view>
     <view class="db-intro__desc" wx:if="{{backupDesc}}">{{backupDesc}}</view>
     <view class="db-intro__meta">{{lastBackupMeta}}</view>
     <view class="db-intro__warn" wx:if="{{remindText}}">{{remindText}}</view>
   </view>
-
-  <!-- 云备份（主路径：云端快照的备份 / 恢复 / 删除） -->
   <view class="weui-cells__title">云备份</view>
   <view class="weui-cells">
-    <!-- 自动备份（会员专属开关，默认关闭）：仅会员可见，非会员整行不展示——
-         本页是纯工具页，需要会员的自会去会员中心买，此处不占位引导（转化交给
-         tips 里的「永久会员」链接与备份被拦时的解锁弹层）；购买 / 兑换成功时
-         会员中心页会弹一次引导（见 pages/membership）；
-         开启后打卡/修改/删除等数据变更经 3s 防抖自动上云（调度收口 utils/cloudBackup.js） -->
     <view class="weui-cell" wx:if="{{isMember}}">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text">自动备份</view>
         <view class="weui-cell__desc">打卡、修改后自动同步到云端；多设备请仅在一台设备开启</view>
       </view>
-      <view class="weui-cell__ft">
-        <switch checked="{{autoBackupOn}}" bindchange="onToggleAutoBackup" />
-      </view>
+      <view class="weui-cell__ft"><switch checked="{{autoBackupOn}}" bindchange="onToggleAutoBackup" /></view>
     </view>
     <view class="weui-cell weui-cell_access" bindtap="onCloudBackup">
       <view class="weui-cell__bd">
-        <!-- 「推荐」只在自动备份未覆盖时显示：非会员（引导转化）、会员未开启自动备份；
-             会员开启自动备份后手备降级为兜底手段，推荐失去意义即隐藏 -->
         <view class="weui-cell__bd_text db-title-row">立即备份<text class="db-badge" wx:if="{{!(isMember && autoBackupOn)}}">推荐</text></view>
         <view class="weui-cell__desc">{{cloudStateText ? '云端快照：' + cloudSizeText : (cloudEntText || '暂无快照')}}</view>
       </view>
@@ -39,31 +24,21 @@
         <text class="iconfont icon-right"></text>
       </view>
     </view>
-    <!-- 购买/邀请码入口已迁「会员中心」页（4.5.0 工具页去商业化）：
-         非会员转化走「我的-会员中心」+ 备份被拦时的解锁弹层，页面回归纯工具 -->
     <view class="weui-cell weui-cell_access" bindtap="onCloudRestore">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text">从云端恢复</view>
-        <!-- 常驻可点：换手机本地缓存未拉到时 hasCloud 短暂为 false，但云端可能有快照，
-             隐藏/拦截会挡住最需要恢复的人；desc 只做两态教育，点击仍真实查云端兜底 -->
         <view class="weui-cell__desc">{{hasCloud ? '用云端快照覆盖本机数据（换手机、误删找回）' : '暂无快照，完成云备份后可在此恢复'}}</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
     <view class="weui-cell weui-cell_access" wx:if="{{hasCloud}}" bindtap="onDeleteCloud">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text db-danger">删除云备份</view>
         <view class="weui-cell__desc">删除后无法找回；本机数据与文件备份不受影响</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
   </view>
-
-  <!-- 文件备份（多版本留存） -->
   <view class="weui-cells__title">文件备份</view>
   <view class="weui-cells">
     <view class="weui-cell weui-cell_access" bindtap="onBackup">
@@ -81,13 +56,9 @@
         <view class="weui-cell__bd_text">从文件恢复</view>
         <view class="weui-cell__desc">从聊天记录选择 txt / json / word 备份文件</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
   </view>
-
-  <!-- 危险操作（原设置页「数据管理」迁入：范围在 clearPicker 选择，返回后二次确认执行） -->
   <view class="weui-cells__title">危险操作</view>
   <view class="weui-cells">
     <view class="weui-cell weui-cell_access weui-cell_warn" bindtap="goClearPicker">
@@ -95,34 +66,16 @@
         <view class="weui-cell__bd_text">清空数据</view>
         <view class="weui-cell__desc">清空本机打卡记录与练习进度，自定义资源与云端备份不受影响</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
   </view>
-
   <view class="weui-cells__tips">云端保留 1 份最新快照（下次备份会覆盖它）；换手机后用同一微信打开小程序，在「从云端恢复」取回，恢复为覆盖式，本机现有数据会被快照替换。备份需<text class="db-link" bindtap="goMembership">永久会员</text>或看视频解锁（每日最多 5 次），恢复与删除永久免费。导出的备份文件由自己留存，可保留多个版本，重要数据建议两者都用。</view>
-
 </view>
-
-<!-- 导入备份 · 选孩子（v2 单孩格式：导入到所选孩子名下；v3 多孩格式整体恢复不经过此处） -->
-<half-sheet
-  show="{{importPickVisible}}"
-  title="导入到哪个孩子"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  footer="{{true}}"
-  bind:close="closeImportPick"
->
+<half-sheet show="{{importPickVisible}}" title="导入到哪个孩子" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  footer="{{true}}" bind:close="closeImportPick">
   <view class="imp-list">
-    <view
-      class="imp-row"
-      wx:for="{{importPickItems}}"
-      wx:key="id"
-      data-id="{{item.id}}"
-      bindtap="onImportPickChild"
-      hover-class="imp-row-hover"
-    >
+    <view class="imp-row" wx:for="{{importPickItems}}" wx:key="id" data-id="{{item.id}}" bindtap="onImportPickChild"
+      hover-class="imp-row-hover">
       <view class="cp-av cp-av--{{item.color}}">{{item.initial}}</view>
       <view class="imp-name">{{item.name}}</view>
       <text class="weui-icon-checked iconfont icon-check" hidden="{{!item.active}}"></text>
@@ -134,17 +87,8 @@
     <button class="weui-btn weui-btn_primary" bindtap="confirmImportPick">导入</button>
   </view>
 </half-sheet>
-
-<!-- 云备份解锁选择（替代系统 showModal：两动作——看视频 / 暂不；会员卡可点击跳会员中心，
-     购买完成后返回重按备份即走会员通道） -->
-<half-sheet
-  show="{{unlockVisible}}"
-  title="解锁云备份"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  footer="{{true}}"
-  bind:close="closeUnlock"
->
+<half-sheet show="{{unlockVisible}}" title="解锁云备份" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  footer="{{true}}" bind:close="closeUnlock">
   <view class="unlock-body">
     <view class="unlock-risk">{{unlockRiskText}}</view>
     <view class="weui-cell unlock-cell" bindtap="unlockByBuy">

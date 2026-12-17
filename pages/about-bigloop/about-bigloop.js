@@ -1,11 +1,7 @@
+const { themedPage } = require('../../utils/page')
 const share = require('../../utils/share.js')
 const bigloopRoute = require('../../utils/bigloop_route.js')
 const { buildStageVms } = require('../../utils/routeIntro.js')
-
-// 「逐阶段素材与要点」静态成文：按官方《庆爸大循环听力路线-大循环素材汇总2.0》整理，
-// 与路线数据层（bigloop_route.js）解耦——文档内容更新只改这里的 DOC_STAGES；
-// 「阶段参考」一节仍由路线数据直出，两节互不影响。
-// points 沿用文档的「**」加粗标记，渲染前经 toSegs 解析为行内高亮片段（通道同阶段页）。
 function toSegs(text) {
   const segs = []
   String(text).split('**').forEach((t, i) => {
@@ -14,6 +10,7 @@ function toSegs(text) {
   return segs
 }
 
+// 逐阶段资料按官方文档单独整理，阶段参考则由当前路线数据生成。
 const DOC_STAGES = [
   {
     name: '前置阶段',
@@ -50,8 +47,7 @@ const DOC_STAGES = [
       '大循环第一阶段**只需一套素材**，就是牛津树校园拓展版的牛1-6，**需整体亲子共读3遍**，这个是第一阶段的**绝对核心**。',
       '如果买不到毛毛虫版本的牛津树，可以考虑用典范英语替代，可剔除里面的家庭版和DD部分。',
       '如果家长**想加入其他素材，优先推荐动画**，和大循环的亲子共读没有冲突，动画选择可参考一阶段的素材；当然不加动画也完全没有问题。',
-      '**不建议加入其他纸质类素材**，因为会占用牛津树的三遍时间，不如抓紧时间将大循环三遍做完。',
-      '大循环一阶段，孩子听音频能力较弱，所以可不听音频；如果一定要听，建议听动画音频。'
+      '**不建议加入其他纸质类素材**，因为会占用牛津树的三遍时间，不如抓紧时间将大循环三遍做完。', '大循环一阶段，孩子听音频能力较弱，所以可不听音频；如果一定要听，建议听动画音频。'
     ]
   },
   {
@@ -63,8 +59,7 @@ const DOC_STAGES = [
       { label: '优选动画', items: 'Wow English（S1-3）、Muzzy（1-6集）' },
       { label: '辅助分级', items: '大猫1（虚构部分）、RAZ AA-A（虚构部分）' },
       { label: '辅助动画', items: 'Wow学练机（喜欢Wow动画优选）、动物王国大冒险、清华幼儿英语、3S动画儿歌、Muzzy大橙盒' },
-      { label: '趣味拓展', items: '小书虫1' },
-      { label: '融合App（可替代动画）', items: '小小优趣成长计划 Phase 1-4（非测试级别）' }
+      { label: '趣味拓展', items: '小书虫1' }, { label: '融合App（可替代动画）', items: '小小优趣成长计划 Phase 1-4（非测试级别）' }
     ]
   },
   {
@@ -75,8 +70,7 @@ const DOC_STAGES = [
       { label: '优选分级', items: '牛1-2、培生启明星2、培生词汇妙趣屋3、Super Hammy C-D、Buddy Reader C-D' },
       { label: '优选动画', items: 'Wow English（S4-5）、Muzzy（7-12集）' },
       { label: '辅助分级', items: '大猫2（虚构部分）、RAZ B（虚构部分）' },
-      { label: '辅助动画', items: 'Wow学练机（喜欢Wow动画优选）、动物王国大冒险、趣趣知知鸟、Muzzy大橙盒' },
-      { label: '趣味拓展', items: '小书虫2' },
+      { label: '辅助动画', items: 'Wow学练机（喜欢Wow动画优选）、动物王国大冒险、趣趣知知鸟、Muzzy大橙盒' }, { label: '趣味拓展', items: '小书虫2' },
       { label: '融合App（可替代动画）', items: '小小优趣成长计划 Phase 5-7（非测试级别）' }
     ]
   },
@@ -114,12 +108,10 @@ const DOC_STAGES = [
     tag: '必须',
     intro: '切入标准：小小优趣旧版P8 ｜ 新版Phase12 ｜ 目标：1000词 ｜ 时间投入：建议90小时',
     groups: [
-      { label: '优选绘本', items: '小猪小象（难的部分）、波西与皮普、佩奇高频词绘本（L1-3）' },
-      { label: '优选分级', items: '牛4、培生启明星4、快乐瓢虫L1' },
+      { label: '优选绘本', items: '小猪小象（难的部分）、波西与皮普、佩奇高频词绘本（L1-3）' }, { label: '优选分级', items: '牛4、培生启明星4、快乐瓢虫L1' },
       { label: '优选动画', items: 'Little Fox L1 选2-3部（Bat、Dino、Tire）' },
       { label: '辅助分级', items: '大猫4（虚构）、RAZ E-F（虚构）、I Can Read 预备级（挑选）、口语剧场（Part 2）' },
-      { label: '辅助动画', items: '道奇' },
-      { label: '趣味拓展', items: '小书虫4（虚构）、培生儿童L4、培生400句下' },
+      { label: '辅助动画', items: '道奇' }, { label: '趣味拓展', items: '小书虫4（虚构）、培生儿童L4、培生400句下' },
       { label: '融合App（可替代动画）', items: '小小优趣成长计划 Phase 10-11（非测试级别）' }
     ]
   },
@@ -141,8 +133,7 @@ const DOC_STAGES = [
     tag: '必须',
     intro: '切入标准：小小优趣旧版P12 ｜ 新版Phase16 ｜ 目标：1500词 ｜ 时间投入：建议80小时',
     groups: [
-      { label: '优选绘本', items: '汪培珽一段 Syd Hoff 系列、佩奇（红黄蓝）盒' },
-      { label: '优选分级', items: '牛6、培生启明星6、快乐瓢虫L3' },
+      { label: '优选绘本', items: '汪培珽一段 Syd Hoff 系列、佩奇（红黄蓝）盒' }, { label: '优选分级', items: '牛6、培生启明星6、快乐瓢虫L3' },
       { label: '优选动画', items: '小猪佩奇S3-5（S1-2没看的话，可从S1开始；S3开始尝试裸听+回看+复听）' },
       { label: '辅助分级', items: '大猫6（虚构）、RAZ I-J（虚构）、I Can Read 基础' },
       { label: '辅助动画', items: 'Little Fox L3 经典故事' },
@@ -165,8 +156,7 @@ const DOC_STAGES = [
     intro: '切入标准：二阶段完成（最好可裸听佩奇，小小优趣旧版P15 ｜ 新版Phase18）｜ 时间投入：80小时+',
     groups: [
       { label: '优选绘本｜准桥梁', items: '大红狗、胖龙蓝蓝、青蛙蟾蜍、Frog and Friends、女巫温妮（绘本版）' },
-      { label: '优选分级', items: '牛7-9、培生启明星7-8、快乐瓢虫L4' },
-      { label: '优选动画', items: '小猪佩奇S4-5（裸听）' },
+      { label: '优选分级', items: '牛7-9、培生启明星7-8、快乐瓢虫L4' }, { label: '优选动画', items: '小猪佩奇S4-5（裸听）' },
       { label: '辅助分级', items: '大猫7-9（虚构）、RAZ K-M（虚构）' },
       { label: '辅助动画', items: 'Little Fox L3（魔法师和猫、柳林风声）、卡由、本霍丽、天才宝贝熊、64动物街、呜米123' },
       { label: '趣味拓展', items: '小书虫7-10（虚构）、丽声冒险岛4-7' }
@@ -174,19 +164,9 @@ const DOC_STAGES = [
   }
 ]
 
-Page({
-  data: {
-    fontClass: '',
-    darkClass: '',
-    // 阶段参考：路线数据直出
-    stages: [],
-    // 逐阶段素材与要点：官方文档静态数据（points 已解析为行内高亮片段）
-    docStages: []
-  },
-
+Page(themedPage({
+  data: { stages: [], docStages: [] },
   onLoad() {
-    const app = getApp()
-    if (app && app.applyFontLevel) app.applyFontLevel(this)
     const docStages = DOC_STAGES.map(s => ({
       name: s.name,
       tag: s.tag || '',
@@ -195,24 +175,8 @@ Page({
       groups: s.groups || [],
       points: (s.points || []).map((text, i) => ({ key: 'p' + i, segs: toSegs(text) }))
     }))
-    this.setData({
-      stages: buildStageVms(bigloopRoute.stages),
-      docStages
-    })
+    this.setData({ stages: buildStageVms(bigloopRoute.stages), docStages })
   },
-
-  onShow() {
-    const app = getApp()
-    if (app && app.applyFontLevel) app.applyFontLevel(this)
-  },
-
-  // 转发给好友：只走右上角菜单「转发」（页内不放 open-type="share" 按钮，同 about 页约定）
-  onShareAppMessage() {
-    return share.appMessage('aboutBigloop')
-  },
-
-  // 分享到朋友圈：纯内容页允许单页模式打开（同 about 页约定）
-  onShareTimeline() {
-    return share.timeline('aboutBigloop')
-  }
-})
+  onShareAppMessage() { return share.appMessage('aboutBigloop') },
+  onShareTimeline() { return share.timeline('aboutBigloop') }
+}))

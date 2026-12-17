@@ -1,13 +1,7 @@
 <view class="weui-cells weui-cells_radio">
   <block wx:if="{{items.length}}">
-    <view
-      class="weui-cell"
-      wx:for="{{items}}"
-      wx:key="key"
-      data-key="{{item.key}}"
-      data-index="{{index}}"
-      bindtap="onPick"
-    >
+    <view class="weui-cell" wx:for="{{items}}" wx:key="key" data-key="{{item.key}}" data-index="{{index}}"
+      bindtap="onPick">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text">{{item.label}}</view>
         <view class="weui-cell__desc" wx:if="{{item.desc}}">{{item.desc}}</view>

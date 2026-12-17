@@ -1,4 +1,6 @@
 class WxCanvas {
+
+  // function Object() { [native code] }
   constructor(ctx, canvasId, isNew, canvasNode) {
     this.ctx = ctx;
     this.canvasId = canvasId;
@@ -10,73 +12,32 @@ class WxCanvas {
     else {
       this._initStyle(ctx);
     }
-
-    // this._initCanvas(zrender, ctx);
-
     this._initEvent();
   }
-
   getContext(contextType) {
-    if (contextType === '2d') {
-      return this.ctx;
-    }
+    if (contextType === '2d') return this.ctx;
   }
-
-  // canvasToTempFilePath(opt) {
-  //   if (!opt.canvasId) {
-  //     opt.canvasId = this.canvasId;
-  //   }
-  //   return wx.canvasToTempFilePath(opt, this);
-  // }
-
-  setChart(chart) {
-    this.chart = chart;
-  }
-
-  addEventListener() {
-    // noop
-  }
-
-  attachEvent() {
-    // noop
-  }
-
-  detachEvent() {
-    // noop
-  }
-
+  setChart(chart) { this.chart = chart; }
+  addEventListener() {}
+  attachEvent() {}
+  detachEvent() {}
   _initCanvas(zrender, ctx) {
     zrender.util.getContext = function () {
       return ctx;
     };
-
     zrender.util.$override('measureText', function (text, font) {
       ctx.font = font || '12px sans-serif';
       return ctx.measureText(text);
     });
   }
-
-  _initStyle(ctx) {
-    ctx.createRadialGradient = () => {
-      return ctx.createCircularGradient(arguments);
-    };
-  }
+  _initStyle(ctx) { ctx.createRadialGradient = () => { return ctx.createCircularGradient(arguments); }; }
 
   _initEvent() {
     this.event = {};
-    const eventNames = [{
-      wxName: 'touchStart',
-      ecName: 'mousedown'
-    }, {
-      wxName: 'touchMove',
-      ecName: 'mousemove'
-    }, {
-      wxName: 'touchEnd',
-      ecName: 'mouseup'
-    }, {
-      wxName: 'touchEnd',
-      ecName: 'click'
-    }];
+    const eventNames = [
+      { wxName: 'touchStart', ecName: 'mousedown' }, { wxName: 'touchMove', ecName: 'mousemove' },
+      { wxName: 'touchEnd', ecName: 'mouseup' }, { wxName: 'touchEnd', ecName: 'click' }
+    ];
     eventNames.forEach(name => {
       this.event[name.wxName] = e => {
         const touch = e.touches[0];
@@ -90,22 +51,18 @@ class WxCanvas {
       };
     });
   }
-
   set width(w) {
     if (this.canvasNode) this.canvasNode.width = w
   }
   set height(h) {
     if (this.canvasNode) this.canvasNode.height = h
   }
-
   get width() {
-    if (this.canvasNode)
-      return this.canvasNode.width
+    if (this.canvasNode) return this.canvasNode.width
     return 0
   }
   get height() {
-    if (this.canvasNode)
-      return this.canvasNode.height
+    if (this.canvasNode) return this.canvasNode.height
     return 0
   }
 }

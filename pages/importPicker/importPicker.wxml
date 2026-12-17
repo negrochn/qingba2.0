@@ -1,6 +1,3 @@
 <view class="container {{fontClass}} {{darkClass}}">
-
-  <!-- 导入方式选择（整页单选列表，选中品牌绿对勾） -->
   <c-radio-list items="{{modes}}" value="{{selectedKey}}" bindchange="onPick" />
-
 </view>

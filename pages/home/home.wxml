@@ -1,8 +1,4 @@
 <view class="container {{fontClass}} {{darkClass}}">
-
-  <!-- ① 欢迎条：日期 + 问候语（问候后接当前孩子名字，多孩时点名字弹切换弹层）+ Day N（左），
-       阶段进度环（右上角：conic-gradient 自顶部顺时针填充，中心百分比，点按进阶段页）；
-       无时长目标的阶段不渲染环 -->
   <view class="home-header">
     <view class="home-greet">
       <view class="home-date">{{dateText}}</view>
@@ -17,8 +13,6 @@
       <text class="home-ring__num">{{stagePercent}}%</text>
     </view>
   </view>
-
-  <!-- 备份提醒轻条：数据仅存本机且超期未备份时出现；「×」关闭后 30 天冷却 -->
   <view class="home-backup-tip" wx:if="{{backupTipVisible}}">
     <view class="home-backup-tip__text">数据仅存本机，建议备份防丢失</view>
     <view class="home-backup-tip__actions">
@@ -26,8 +20,6 @@
       <text class="home-backup-tip__close" bindtap="dismissBackupTip">×</text>
     </view>
   </view>
-
-  <!-- 欢迎卡：未设置当前阶段时显示，替代全 0 的统计模块（WeUI msg 范式：无图标、单主操作） -->
   <view class="home-welcome" wx:if="{{!hasStage}}">
     <view class="home-welcome__text-area">
       <view class="home-welcome__title">欢迎使用庆爸2.0</view>
@@ -35,18 +27,14 @@
     </view>
     <view class="home-welcome__cells weui-cells">
       <view class="weui-cell weui-cell_access" bindtap="goRoutePicker">
-        <view class="weui-cell__bd">
-          <view class="weui-cell__bd_text">当前路线</view>
-        </view>
+        <view class="weui-cell__bd"><view class="weui-cell__bd_text">当前路线</view></view>
         <view class="weui-cell__ft">
           <text class="weui-cell__ft_value">{{routeName}}</text>
           <text class="iconfont icon-right"></text>
         </view>
       </view>
       <view class="weui-cell weui-cell_access" bindtap="goStagePicker">
-        <view class="weui-cell__bd">
-          <view class="weui-cell__bd_text">当前阶段</view>
-        </view>
+        <view class="weui-cell__bd"><view class="weui-cell__bd_text">当前阶段</view></view>
         <view class="weui-cell__ft">
           <text class="weui-cell__ft_value home-welcome__stage-hint">未设置</text>
           <text class="iconfont icon-right"></text>
@@ -55,9 +43,6 @@
     </view>
     <view class="home-welcome__tips">所有阶段均已开放，时间投入到位即可进入下一阶段；路线与阶段均可随时调整</view>
   </view>
-
-  <!-- 毕业卡：主链终点已完成时替代统计区（纯庆祝，无操作入口）。
-       成果数字为全程口径（天陪伴 / 小时累计 / 天打卡），进行态的统计卡片不渲染 -->
   <view class="home-grad" wx:elif="{{graduated}}">
     <view class="home-grad__badge-wrap">
       <view class="home-grad__dot home-grad__dot--1"></view>
@@ -68,9 +53,7 @@
       <view class="home-grad__dot home-grad__dot--6"></view>
       <view class="home-grad__dot home-grad__dot--7"></view>
       <view class="home-grad__dot home-grad__dot--8"></view>
-      <view class="home-grad__badge">
-        <text class="iconfont icon-check home-grad__check"></text>
-      </view>
+      <view class="home-grad__badge"><text class="iconfont icon-check home-grad__check"></text></view>
     </view>
     <view class="home-grad__title">{{gradTitle}}</view>
     <view class="home-grad__subtitle">{{gradSubtitle}}</view>
@@ -90,13 +73,9 @@
     </view>
     <view class="home-grad__tips">剩下的路，交给他自己</view>
   </view>
-
   <block wx:else>
-  <!-- ② Hero 卡：本周时长 + 周一~周日柱状图（纯周口径，阶段进度在右上角进度环） -->
   <view class="home-hero">
-    <view class="home-hero-head">
-      <view class="home-hero-title">本周时长</view>
-    </view>
+    <view class="home-hero-head"><view class="home-hero-title">本周时长</view></view>
     <view class="home-hero-num">
       <block wx:if="{{weekTime.h > 0}}">
         <text class="home-hero-val">{{weekTime.h}}</text>
@@ -110,7 +89,6 @@
       <text class="home-hero-delta" wx:else>{{weekDeltaText}}</text>
     </view>
     <view class="home-bars-wrap">
-      <!-- 参考线层：顶线 = 满刻度（barScaleText），中线 = 半刻度，底线 = 0 基线 -->
       <view class="home-bars-grid">
         <view class="home-bars-line home-bars-line--top"></view>
         <view class="home-bars-line home-bars-line--mid"></view>
@@ -135,8 +113,6 @@
       </view>
     </view>
   </view>
-
-  <!-- ③ 2×2 关键指标（阶段时长、今日打卡、打卡天数均为当前阶段口径） -->
   <view class="home-grid">
     <view class="home-cell">
       <view class="home-stat" data-mode="minutes" bindtap="openTodaySheet">
@@ -171,18 +147,9 @@
     </view>
   </view>
   </block>
-
 </view>
-
-<!-- 今日明细弹窗：今日时长 / 今日打卡 共用一套面板，随入口切换度量
-     无底部操作区，故不传 footer -->
-<half-sheet
-  show="{{sheetVisible}}"
-  title="{{sheetTitle}}"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  bind:close="closeSheet"
->
+<half-sheet show="{{sheetVisible}}" title="{{sheetTitle}}" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  bind:close="closeSheet">
   <view class="hs-summary" wx:if="{{sheetItems.length > 0}}">
     <block wx:if="{{sheetMode === 'minutes'}}">
       <text class="hs-summary-main" wx:if="{{sheetTime.h > 0}}">{{sheetTime.h}}<text class="hs-summary-unit">小时</text></text>
@@ -190,7 +157,6 @@
     </block>
     <text class="hs-summary-main" wx:else>{{sheetSummaryMain}}<text class="hs-summary-unit">次</text></text>
   </view>
-
   <scroll-view class="hs-list" scroll-y wx:if="{{sheetItems.length > 0}}">
     <view class="hs-rank-row" wx:for="{{sheetItems}}" wx:key="key">
       <view class="hs-rank-fill" style="width: {{item.percent}}%;"></view>
@@ -199,28 +165,12 @@
       <text class="hs-rank-dur">{{item.valueText}}</text>
     </view>
   </scroll-view>
-
   <view class="hs-empty" wx:else>今天还没有打卡记录</view>
 </half-sheet>
-
-<!-- 切换孩子弹层（纯切换）：切换后 onShow 重读 per-child 键即为新孩子视图 -->
-<child-picker
-  show="{{childSheetVisible}}"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  bind:close="closeChildSheet"
-  bind:changed="onChildChanged"
-/>
-
-<!-- 一次性引导：打卡数据保存在本机（累计满一周记录时触发，弹出即不再重复） -->
-<half-sheet
-  show="{{guideVisible}}"
-  title="打卡数据保存在本机"
-  font-class="{{fontClass}}"
-  dark-class="{{darkClass}}"
-  footer="{{true}}"
-  bind:close="closeGuide"
->
+<child-picker show="{{childSheetVisible}}" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  bind:close="closeChildSheet" bind:changed="onChildChanged" />
+<half-sheet show="{{guideVisible}}" title="打卡数据保存在本机" font-class="{{fontClass}}" dark-class="{{darkClass}}"
+  footer="{{true}}" bind:close="closeGuide">
   <view class="home-guide-text">打卡记录、孩子资料与自定义资源都保存在手机微信的本地存储中。移除小程序、清理微信存储空间或更换手机都会导致数据丢失且无法找回，建议定期备份。</view>
   <view slot="footer" class="weui-btn-area_inline">
     <button class="weui-btn weui-btn_default" bindtap="closeGuide">知道了</button>

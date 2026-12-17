@@ -1,436 +1,62 @@
-/* ====== 阶段详情页样式（按 WeUI 规范重构） ======
-   设计令牌统一引用全局 --*（已对齐 WeUI，见 ui-design-spec / app.wxss）：
-   --bg/--card/--card2/--text/--text2/--text3/--divider/--brand/--danger/--cell-active
-   字号：主文 34rpx(17px) · 次级/分组标题 28rpx(14px) · 三级/占位 24rpx(12px)
-   间距：页面与 cell 内边距 32rpx · 圆角 按钮 16rpx / 卡片 16~24rpx / 徽标 16~20rpx
-   深色模式：仅分类色与品牌绿低透明底需两套值，集中在下方变量块覆盖，其余颜色走 var() 自动跟随。 */
-
-/* === 颜色变量：浅色默认（挂在根节点 .container，随 dm-* 切换） === */
-.container {
-  /* 8 类资源语义色（区分分类；浅色为实色） */
-  --dot-mpb: #e74c3c;   /* 主线绘本 */
-  --dot-mgr: #e67e22;   /* 主线分级 */
-  --dot-man: #f1c40f;   /* 主线动画 */
-  --dot-sgr: #2ecc71;   /* 辅线分级 */
-  --dot-san: #1abc9c;   /* 辅线动画 */
-  --dot-fex: #3498db;   /* 趣味拓展 */
-  --dot-sex: #9b59b6;   /* 科普拓展 */
-  --dot-fap: #8e44ad;   /* 融合APP */
-  --dot-lis: #607d8b;   /* 熏听（蓝灰，与其它分类拉开） */
-  --dot-def: #888888;   /* 默认 */
-  /* 品牌绿低透明底（扁平纯色，无渐变） */
-  --brand-soft: rgba(7, 193, 96, 0.1);
-  --brand-softer: rgba(7, 193, 96, 0.06);
-  /* 序号首字母方块底色（深浅各一档） */
-  --no-char: #5a9af0;
-  /* 左滑操作区「撤销」底色（中性灰；非破坏性操作，故不用 --danger） */
-  --swipe-undo: #8a8f96;
-}
-
-/* 深色：分类色提亮 + 品牌绿底加深（仅一处覆盖，免去逐条 .dm-dark） */
-.dm-dark {
-  --dot-mpb: #ff6b6b;
-  --dot-mgr: #f5b041;
-  --dot-man: #f7dc6f;
-  --dot-sgr: #58d68d;
-  --dot-san: #48c9b0;
-  --dot-fex: #5dade2;
-  --dot-sex: #bb8fce;
-  --dot-fap: #af7ac5;
-  --dot-lis: #90a4ae;
-  --dot-def: #b2b2b2;
-  --brand-soft: rgba(7, 193, 96, 0.16);
-  --brand-softer: rgba(7, 193, 96, 0.14);
-  --no-char: #4a8fd9;
-  --swipe-undo: #5f656d;
-}
-
+@import "../../styles/resource-groups.wxss";
+.container { --brand-soft: rgba(7, 193, 96, 0.1); --brand-softer: rgba(7, 193, 96, 0.06); --no-char: #5a9af0;
+  --swipe-undo: #8a8f96; }
+.dm-dark { --brand-soft: rgba(7, 193, 96, 0.16); --brand-softer: rgba(7, 193, 96, 0.14); --no-char: #4a8fd9;
+  --swipe-undo: #5f656d; }
 @media (prefers-color-scheme: dark) {
-  .dm-auto {
-    --dot-mpb: #ff6b6b;
-    --dot-mgr: #f5b041;
-    --dot-man: #f7dc6f;
-    --dot-sgr: #58d68d;
-    --dot-san: #48c9b0;
-    --dot-fex: #5dade2;
-    --dot-sex: #bb8fce;
-    --dot-fap: #af7ac5;
-    --dot-lis: #90a4ae;
-    --dot-def: #b2b2b2;
-    --brand-soft: rgba(7, 193, 96, 0.16);
-    --brand-softer: rgba(7, 193, 96, 0.14);
-    --no-char: #4a8fd9;
-    --swipe-undo: #5f656d;
-  }
+  .dm-auto { --brand-soft: rgba(7, 193, 96, 0.16); --brand-softer: rgba(7, 193, 96, 0.14); --no-char: #4a8fd9;
+    --swipe-undo: #5f656d; }
 }
-
-/* 可选支线标识：进入未走过的调整小段时的轻提示，
-   视觉语言同路线页 .route-badge（浅底胶囊，--card2 底 + --text3 字） */
-.stage-optional-tag {
-  display: inline-block;
-  margin-left: 12rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 8rpx;
-  font-size: calc(20rpx * var(--fs, 1));
-  font-weight: 400;
-  line-height: 1.4;
-  vertical-align: middle;
-  color: var(--text3);
-  background: var(--card2);
-}
-
-/* ====== 关键要点：连续段落卡 + 阈值折叠 ======
-   要点是纯阅读文本，不再逐条套 weui-cell：整块一张通栏卡（同资源区 .res-wrap 底色），
-   条间用轻量文字序号分条（不用方块底，避免与资源行序号撞层级）；
-   > KP_FOLD_LIMIT(3) 条时默认显前 KP_PREVIEW(2) 条，底部渐隐 + 展开按钮 */
-.kp-card {
-  position: relative;
-  background: var(--card);
-  padding: 12rpx 32rpx;
-  overflow: hidden;
-}
+.stage-optional-tag { display: inline-block; margin-left: 12rpx; padding: 2rpx 12rpx; border-radius: 8rpx;
+  font-size: calc(20rpx * var(--fs, 1)); font-weight: 400; line-height: 1.4; vertical-align: middle; color: var(--text3);
+  background: var(--card2); }
+.kp-card { position: relative; background: var(--card); padding: 12rpx 32rpx; overflow: hidden; }
 .kp-item { display: flex; align-items: baseline; padding: 16rpx 0; }
-/* 轻量序号：次级灰、无底色，与正文首行基线对齐（字号差两档，行高凑不齐，靠 baseline） */
-.kp-no {
-  flex-shrink: 0;
-  margin-right: 14rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  line-height: 1.6;
-  color: var(--text3);
-}
-/* 正文走 WeUI 主文字档 17px(34rpx)，行高 1.6 同文章页正文 */
-.kp-text {
-  flex: 1;
-  display: block;
-  font-size: calc(34rpx * var(--fs, 1));
-  line-height: 1.6;
-  color: var(--text2);
-}
-/* 行内强调：亮度台阶（--text2 → --text）+ 700——600 在 Android 被就近映射成 medium，
-   真机上加粗几乎看不出，必须用 700；亮度台阶同时兜底字重失真 */
+.kp-no { flex-shrink: 0; margin-right: 14rpx; font-size: calc(28rpx * var(--fs, 1)); line-height: 1.6;
+  color: var(--text3); }
+.kp-text { flex: 1; display: block; font-size: calc(34rpx * var(--fs, 1)); line-height: 1.6; color: var(--text2); }
 .kp-text-hi { color: var(--text); font-weight: 700; }
-
-/* 折叠态底部渐隐：透明渐入卡片底色（--card 深浅模式自动跟随），盖住第 3 条起的内容暗示 */
-.kp-fade {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 90rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--card));
-  pointer-events: none;
-}
-
-/* 展开/收起按钮：品牌绿轻量文字按钮，叠在渐隐层之上 */
-.kp-toggle {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-  padding: 24rpx 0 16rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--brand);
-}
-/* 箭头用 iconfont icon-right 旋转到位（规范：箭头勿用裸字符），颜色随按钮走 --brand */
-.kp-toggle-arrow {
-  display: inline-block;
-  transform: rotate(90deg);
-  transition: transform 0.2s;
-  color: var(--brand);
-}
+.kp-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 90rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--card)); pointer-events: none; }
+.kp-toggle { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6rpx;
+  padding: 24rpx 0 16rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--brand); }
+.kp-toggle-arrow { display: inline-block; transform: rotate(90deg); transition: transform 0.2s; color: var(--brand); }
 .kp-toggle-arrow-up { transform: rotate(-90deg); }
-
-/* ====== 阶段资源分组（核心打卡，上半区） ====== */
-.res-wrap {
-  background: var(--card);
-  position: relative;
-  overflow: hidden;
-}
-
-/* 每个分组块底部通栏分割线，分隔相邻分组（展开/折叠都生效）
-   容器自身不能用 transform（会连带缩放整组内容），故由伪元素单独画线 */
-.res-list { position: relative; }
-.res-list::after {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-}
-.res-list:last-child::after { display: none; }
-
-/* 分组头（左：彩色圆点+标签+数量；右：进度摘要+箭头） */
-.rg-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 110rpx;
-  padding: 24rpx 32rpx;
-}
-.rg-head-left { display: flex; align-items: center; flex: 1; min-width: 0; }
 .rg-head-right { display: flex; align-items: center; flex-shrink: 0; }
-.rg-head-active:active {
-  background: var(--cell-active);
-  border-radius: 12rpx;
-}
-
-/* 分类彩色圆点（扁平纯色，无外发光） */
-.rg-dot {
-  width: 14rpx;
-  height: 14rpx;
-  border-radius: 50%;
-  margin-right: 12rpx;
-  flex-shrink: 0;
-  background: var(--dot-def);
-}
-.rg-dot-main_picture_books { background: var(--dot-mpb); }
-.rg-dot-main_graded_readers { background: var(--dot-mgr); }
-.rg-dot-main_animations { background: var(--dot-man); }
-.rg-dot-sub_graded_readers { background: var(--dot-sgr); }
-.rg-dot-sub_animations { background: var(--dot-san); }
-.rg-dot-fun_extensions { background: var(--dot-fex); }
-.rg-dot-science_extensions { background: var(--dot-sex); }
-.rg-dot-fusion_apps { background: var(--dot-fap); }
-.rg-dot-listening_audio { background: var(--dot-lis); }
-
-.rg-label {
-  flex: 1;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-}
-.rg-label-main_picture_books { color: var(--dot-mpb); }
-.rg-label-main_graded_readers { color: var(--dot-mgr); }
-.rg-label-main_animations { color: var(--dot-man); }
-.rg-label-sub_graded_readers { color: var(--dot-sgr); }
-.rg-label-sub_animations { color: var(--dot-san); }
-.rg-label-fun_extensions { color: var(--dot-fex); }
-.rg-label-science_extensions { color: var(--dot-sex); }
-.rg-label-fusion_apps { color: var(--dot-fap); }
-.rg-label-listening_audio { color: var(--dot-lis); }
-.rg-label-default { color: var(--text3); }
-
-.rg-count {
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text3);
-}
-
-/* 展开/折叠图标：展开态 icon-fold（提示可收起）、折叠态 icon-unfold（提示可展开），直接切换不旋转 */
-.rg-arrow {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text3);
-}
-
-/* 展开内容区（扁平，顶部细分隔线） */
-.rg-body {
-  position: relative;
-  background: var(--card);
-  overflow: hidden;
-}
-.rg-body::before {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  pointer-events: none;
-}
-
-/* 资源行（序号/首字母 + 名称/副文 + 徽标/箭头）
-   本身是左滑容器 .swipe-wrap 的前景层（.swipe-fg），需自带不透明底色盖住操作区。
-   本行底色有硬约束：不得用 background 简写赋「半透明」值 —— 简写会连带重置
-   background-color，半透明值会顶掉 .r-row 的不透明底色，下层操作区即穿透可见 */
-.r-row {
-  display: flex;
-  align-items: center;
-  padding: 24rpx 32rpx;
-  min-height: 144rpx;
-  box-sizing: border-box;
-  background: var(--card);
-}
-/* 按下态：--cell-active 是不透明色，简写赋值安全 */
+.r-row { display: flex; align-items: center; padding: 24rpx 32rpx; min-height: 144rpx; box-sizing: border-box;
+  background: var(--card); }
 .r-row-click:active { background: var(--cell-active); }
-
-/* 已打卡行：品牌绿浅底（纯色，无渐变）
-   但 --brand-softer / --brand-soft 都是半透明令牌（6% / 10% alpha），
-   直接用 background 简写会把不透明的行底色一并重置成透明 → 改用 background-image 叠加染色 */
 .r-row-done { background-image: linear-gradient(var(--brand-softer), var(--brand-softer)); }
 .r-row-done:active { background-image: linear-gradient(var(--brand-soft), var(--brand-soft)); }
-
-/* ====== 资源行左滑操作区（复用手势原语，同打卡记录页 / 我的资源） ====== */
-.swipe-wrap {
-  position: relative;
-  overflow: hidden;
-  /* 分割线挂容器不挂行：行左移时不会跟着位移 */
-}
-.swipe-wrap::after {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-  z-index: 2;                      /* 盖住左滑内容，位置与原来 border-bottom 一致 */
-}
+.swipe-wrap { position: relative; overflow: hidden; }
+.swipe-wrap::after { content: ' '; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--divider); transform: scaleY(0.5); transform-origin: bottom; pointer-events: none; z-index: 2; }
 .swipe-wrap:last-child::after { display: none; }
-
-/* 左滑露出的操作区：读完（主）/ 撤销（次），宽度与 stage.js 的 SWIPE_W 保持一致 */
-.swipe-bg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 300rpx;
-  display: flex;
-  align-items: stretch;
-}
-.swipe-act {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-.swipe-act-main {
-  font-size: calc(34rpx * var(--fs, 1));
-  font-weight: 500;
-  line-height: 1.2;
-}
-.swipe-act-sub {
-  margin-top: 4rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  line-height: 1.2;
-  opacity: 0.75;
-}
+.swipe-bg { position: absolute; top: 0; bottom: 0; right: 0; width: 300rpx; display: flex; align-items: stretch; }
+.swipe-act { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+.swipe-act-main { font-size: calc(34rpx * var(--fs, 1)); font-weight: 500; line-height: 1.2; }
+.swipe-act-sub { margin-top: 4rpx; font-size: calc(24rpx * var(--fs, 1)); line-height: 1.2; opacity: 0.75; }
 .swipe-act-read { background: var(--brand); }
 .swipe-act-undo { background: var(--swipe-undo); }
-/* 已读 0 次时撤销不可用：置灰但保留占位，保证操作区宽度恒定（吸附位置不跳） */
 .swipe-act-off { opacity: 0.45; }
-
-/* 前景层：随 _dx 位移；不透明底色由 .r-row 提供 */
-.swipe-fg {
-  position: relative;
-  z-index: 1;
-}
-
-/* 序号方块：品牌绿浅底 */
-.r-no {
-  flex-shrink: 0;
-  margin-right: 32rpx;
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 12rpx;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: calc(34rpx * var(--fs, 1));
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-/* 首字母占位：纯色蓝 */
+.swipe-fg { position: relative; z-index: 1; }
+.r-no { flex-shrink: 0; margin-right: 32rpx; width: 80rpx; height: 80rpx; border-radius: 12rpx;
+  background: var(--brand-soft); color: var(--brand); font-size: calc(34rpx * var(--fs, 1)); font-weight: 500;
+  display: flex; align-items: center; justify-content: center; line-height: 1; }
 .r-no-char { background: var(--no-char); color: #fff; }
-
 .r-body { flex: 1; min-width: 0; margin-right: 12rpx; }
-.r-name {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-  line-height: 1.4;
-}
-/* 自定义资源标记（官方资源不显示） */
-.r-tag {
-  margin-left: 12rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 8rpx;
-  background: var(--card2);
-  color: var(--text3);
-  font-size: calc(24rpx * var(--fs, 1));
-}
-.r-sub {
-  margin-top: 6rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--brand);
-  line-height: 1.4;
-}
+.r-name { font-size: calc(34rpx * var(--fs, 1)); color: var(--text); line-height: 1.4; }
+.r-tag { margin-left: 12rpx; padding: 2rpx 10rpx; border-radius: 8rpx; background: var(--card2); color: var(--text3);
+  font-size: calc(24rpx * var(--fs, 1)); }
+.r-sub { margin-top: 6rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--brand); line-height: 1.4; }
 .r-sub-hint { color: var(--text3); }
 .r-sub-locked { color: var(--text3); font-size: calc(28rpx * var(--fs, 1)); }
 .r-sub-note { color: var(--text3); font-style: italic; }
-
 .r-right { display: flex; align-items: center; flex-shrink: 0; gap: 8rpx; }
-
-/* 累计时长（WeUI cell 右侧值文字口径，同 .weui-cell__ft_value：34rpx + FG-1） */
-.r-acc {
-  color: var(--text2);
-  font-size: calc(34rpx * var(--fs, 1));
-  line-height: 1.41176471;
-}
-
-/* 行尾箭头：深浅档统一走 --text3（FG-2），与 WeUI 列表箭头一致（不用品牌绿） */
-.r-arrow {
-  color: var(--text3);
-  font-size: 49rpx;
-  line-height: 1;
-  font-weight: 300;
-}
-
-/* ====== 完成阶段按钮（复用全局 .weui-btn，仅控制外边距） ====== */
+.r-acc { color: var(--text2); font-size: calc(34rpx * var(--fs, 1)); line-height: 1.41176471; }
+.r-arrow { color: var(--text3); font-size: 49rpx; line-height: 1; font-weight: 300; }
 .promote-btn-area { margin: 32rpx 32rpx 0; }
-
-/* 按钮上方的「已投入 / 目标」说明：分母口径见 utils/data.js 的 getRequiredHours
-   （默认取建议区间上限，可被设置页「阶段目标时长」的逐阶段自定义覆盖） */
-.promote-target {
-  text-align: center;
-  font-size: calc(24rpx * var(--fs, 1));
-  color: var(--text3);
-  margin-bottom: 12rpx;
-}
-
-/* 打卡弹窗的外壳（蒙层 / 面板 / 抓手 / 头部）已迁到 components/half-sheet，
-   本页只保留卡片内的表单 / 快捷值 / 提示等「内容」样式 */
-
-/* 表单卡片 / 行 / 控件：已收敛到 app.wxss 的「弹层表单」原语（原先本页存了一份） */
-
-/* 熏听折算系数：紧贴输入单位，与 .form-right 的 gap 对齐即可，无需再补外边距。
-   字号取规范次级档 28rpx（24rpx 在真机上偏小），颜色 --text3 保持在数值之下 */
-.form-factor {
-  flex-shrink: 0;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text3);
-}
-
-/* 熏听折算提示：卡片内的次级说明，跟随字号档 */
-.listen-tip {
-  padding: 0 0 20rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  line-height: 1.5;
-  color: var(--text3);
-}
-
-/* 空分组提示（熏听分组官方不含素材，给一句引导；其余空分组只说明为空） */
-.rg-empty {
-  padding: 20rpx 32rpx 28rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  line-height: 1.5;
-  color: var(--text3);
-}
-
-/* 快捷时长分段控件：已收敛到 app.wxss 的「弹层表单」原语（原先本页存了一份） */
-
-/* 打卡弹窗的按钮：等宽由全局 .weui-btn-area_inline 提供（.weui-btn { flex:1 }），
-   与内容的间距由 half-sheet 的 .hsc-footer + 按钮区自身 padding 共同承担，本页无需覆盖 */
-
-/* ====== 晋级测试弹窗 ======
-   外壳（蒙层 / 面板 / 抓手 / 头部）走 components/half-sheet，内容与按钮全部走 app.wxss 的
-   「弹层表单」原语（.form-card / .form-row / .weui-divider / .seg-item / .weui-btn-area_inline）；
-   阶段名并入弹层标题、说明句改用全局 .weui-cells__tips —— 本页已无 .pm-* 私有样式 */
-
-/* 弹层的字体基准（供 input 继承）与深色蒙层都在 components/half-sheet 内（.hsc-mask / .hsc-show），
-   本页最后一个弹层迁完后不再需要覆盖 */
+.promote-target { text-align: center; font-size: calc(24rpx * var(--fs, 1)); color: var(--text3); margin-bottom: 12rpx; }
+.form-factor { flex-shrink: 0; font-size: calc(28rpx * var(--fs, 1)); color: var(--text3); }
+.listen-tip { padding: 0 0 20rpx; font-size: calc(24rpx * var(--fs, 1)); line-height: 1.5; color: var(--text3); }
+.rg-empty { padding: 20rpx 32rpx 28rpx; font-size: calc(24rpx * var(--fs, 1)); line-height: 1.5; color: var(--text3); }

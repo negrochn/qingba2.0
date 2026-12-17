@@ -1,9 +1,6 @@
 <view class="container {{fontClass}} {{darkClass}}">
-
-  <!-- 当前进度：状态项（我现在学到哪），与下方「学习设置」（偏好配置）分开 -->
   <view class="weui-cells__title">当前进度</view>
   <view class="weui-cells">
-    <!-- 孩子管理：多孩功能的唯一管理入口（常驻，单孩也可进来改名/添加） -->
     <view class="weui-cell weui-cell_access" bindtap="goChildManage">
       <view class="weui-cell__bd">
         <view class="weui-cell__bd_text">孩子管理</view>
@@ -35,8 +32,6 @@
       </view>
     </view>
   </view>
-
-  <!-- 学习设置：偏好配置（时长怎么算），跟随当前路线 / 阶段 -->
   <view class="weui-cells__title">学习设置</view>
   <view class="weui-cells">
     <view class="weui-cell weui-cell_access" bindtap="goTargetSetting">
@@ -54,9 +49,7 @@
         <view class="weui-cell__bd_text">我的资源</view>
         <view class="weui-cell__desc">管理官方与自定义资源</view>
       </view>
-      <view class="weui-cell__ft">
-        <text class="iconfont icon-right"></text>
-      </view>
+      <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
     </view>
     <view class="weui-cell">
       <view class="weui-cell__bd">
@@ -73,12 +66,9 @@
       <switch checked="{{listeningEnabled}}" bindchange="onListeningChange" color="#07c160" />
     </view>
   </view>
-
-  <!-- 开发者工具（仅开发版显示） -->
   <block wx:if="{{showDevTools}}">
     <view class="weui-cells__title">开发者工具</view>
     <view class="weui-cells">
-      <!-- 会员态切换：直写云端 dev 集合的 membership，切完即与真实会员/非会员同链路 -->
       <view class="weui-cell">
         <view class="weui-cell__bd">
           <view class="weui-cell__bd_text">永久会员</view>
@@ -88,23 +78,15 @@
       </view>
       <view class="weui-cell weui-cell_access" bindtap="onStressTest">
         <view class="weui-cell__bd">压力测试</view>
-        <view class="weui-cell__ft">
-          <text class="iconfont icon-right"></text>
-        </view>
+        <view class="weui-cell__ft"><text class="iconfont icon-right"></text></view>
       </view>
     </view>
   </block>
-
-  <!-- 关于 -->
   <view class="weui-cells__title">关于</view>
   <view class="weui-cells">
     <view class="weui-cell">
       <view class="weui-cell__bd">关于小程序</view>
-      <view class="weui-cell__ft">
-        <text class="weui-cell__ft_value">{{appVersionText}}</text>
-      </view>
+      <view class="weui-cell__ft"><text class="weui-cell__ft_value">{{appVersionText}}</text></view>
     </view>
   </view>
-
 </view>
-

@@ -169,21 +169,29 @@
 │   ├── about/                # 常规路线介绍（使用说明与阶段参考）
 │   └── about-bigloop/        # 大循环路线介绍（9 阶段逐阶段素材与要点）
 ├── components/
+│   ├── child-picker/         # 孩子切换面板
 │   ├── half-sheet/           # 通用半屏弹层外壳（抓手 + 标题左 + 关闭右 + 可选操作区，内容走 slot）
 │   ├── radio-list/           # 整页单选列表（原语 3，供选择类页面复用）
 │   └── resource-picker/      # 资源选择弹层（左分组 / 右资源，含分组记忆、高度按分组数自适应）
 ├── styles/
+│   ├── resource-groups.wxss  # 阶段页与我的资源页共用的资源分组样式
 │   ├── weui-cells.wxss       # 列表分组 / 单元格 / 单选（app.wxss 与自定义组件共用）
 │   ├── iconfont.wxss         # .iconfont / .icon-* 字形类
 │   ├── checkin-matrix.wxss   # 打卡矩阵原语（成绩单列表 / 详情页共用，页面只覆写差异）
 │   └── empty-state.wxss      # 空态原语（灰底圆角块 + icon-upstage 奖台图标）
 ├── scripts/
+│   ├── regression.js         # 本地回归测试与模板事件检查
 │   └── gen_iconfont_base64.ps1   # 生成 iconfont base64 data URI（更新字体后运行）
 ├── cloudfunctions/
 │   ├── cloudBackup/           # 云函数（正式）：快照 put / restore / delete、权益闸门（entitlement / unlock / track 埋点）与会员购买 / 邀请码兑换（createOrder / redeem）
 │   ├── cloudBackup_dev/       # 云函数（开发版 / 体验版专用）：逻辑同构，固定读写 *_dev 集合 + 沙箱支付，与正式函数物理隔离
 │   └── payNotify/             # 云函数：虚拟支付回调（xpay_goods_deliver_notify 幂等发货 / xpay_refund_notify 退款回收）
 ├── utils/
+│   ├── page.js               # 页面字号与主题、提示消息
+│   ├── swipe.js              # 列表左滑操作
+│   ├── calendar.js           # ISO 周和日期计算
+│   ├── recordForm.js         # 补录与编辑共用的日期展示、时长校验和返回定位
+│   ├── stageFilter.js        # 记录页与统计页的阶段筛选
 │   ├── checkin.js            # 打卡数据存取（核心数据层：id 化迁移、补录 / 批量写入、熏听 factor 与有效时长聚合）
 │   ├── children.js           # 多孩子管理（列表 / 当前孩子 / 级联删除与启动迁移，存储键按孩子隔离）
 │   ├── storage.js            # 本地存储封装（开发版 / 体验版键名加 d_ 前缀隔离，写入返回成败）
@@ -255,6 +263,12 @@
 3. 在开发者工具中导入项目，选择项目根目录
 4. AppID 填写自己的测试号（或点击"使用测试号"）
 5. 编译运行
+
+### 本地回归测试
+
+在项目根目录使用 Node.js 18 或更高版本运行 `node scripts/regression.js`，无需安装依赖。
+脚本在内存中模拟微信存储，检查历史数据迁移、多孩与路线隔离、打卡、统计、资源迁组、备份恢复、分片写入失败和模板事件绑定。
+上线前仍需在微信环境中验证手势、图表、海报、云备份、广告和支付。
 
 ### 关于 AppID（真实 appid 不入库）
 

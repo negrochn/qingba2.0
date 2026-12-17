@@ -1,149 +1,25 @@
-/* 数据管理页 - WeUI 风格，组件原语见全局 app.wxss（.weui-cells / .weui-cell 等） */
-/* 不在此覆写 page 背景：--bg 挂在 .container 的 dm-auto 类上，page 节点永远解析到
-   浅色基础值，深色下会顶掉 app.wxss 的 page 深色兜底（nav 下方/回弹区露白条） */
-
-/* ===== 数据说明卡 ===== */
-.db-intro {
-  margin: 24rpx 32rpx 8rpx;
-  padding: 32rpx;
-  border-radius: 20rpx;
-  background: var(--card);
-}
-
-.db-intro__title {
-  font-size: calc(34rpx * var(--fs, 1));
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-.db-intro__desc {
-  margin-top: 16rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text2);
-  line-height: 1.6;
-}
-
-.db-intro__meta {
-  margin-top: 24rpx;
-  font-size: calc(26rpx * var(--fs, 1));
-  color: var(--text3);
-  line-height: 1.5;
-}
-
-.db-intro__warn {
-  margin-top: 8rpx;
-  font-size: calc(26rpx * var(--fs, 1));
-  color: var(--danger);              /* WeUI RED，同全项目惯例（裸引用） */
-  line-height: 1.5;
-}
-
-/* 底部补充说明：走全局 .weui-cells__tips（styles/weui-cells.wxss），本页不再自定义 */
-
-/* ===== 云备份「推荐」徽标（品牌绿） =====
-   标题行用 flex 居中：vertical-align: middle 对齐的是基线+x-height/2 而非行盒中点，
-   徽标与标题字号差异大时视觉必偏，flex 才是真居中 */
-.db-title-row {
-  display: flex;
-  align-items: center;
-}
-
-.db-badge {
-  margin-left: 12rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 8rpx;
-  background: var(--brand);
-  color: #fff;
-  font-size: calc(20rpx * var(--fs, 1));
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-/* 会员「早鸟价」徽标（金） */
-.db-badge--gold {
-  background: #d29a3a;
-}
-
-/* ===== 删除云备份：危险操作标题红，desc 保持中性弱化 ===== */
-.db-danger {
-  color: var(--danger);
-}
-
-/* ===== 导入备份 · 选孩子弹层（v2 单孩格式） ===== */
-.imp-list {
-  padding: 0 32rpx 8rpx;
-}
-
-.imp-row {
-  display: flex;
-  align-items: center;
-  padding: 24rpx 16rpx;
-  border-radius: 12rpx;
-  transition: background-color 0.15s ease;
-}
-
-.imp-row-hover {
-  background: var(--cell-active);
-}
-
-.imp-name {
-  flex: 1;
-  min-width: 0;
-  padding-left: 24rpx;
-  font-size: calc(32rpx * var(--fs, 1));
-  color: var(--text);
-  line-height: 1.4;
-}
-
-/* 对勾：对齐 .weui-cells_radio .weui-icon-checked 的品牌绿样式
-   （本弹层不在 cells_radio 容器内，拿不到那条全局规则） */
-.imp-row .weui-icon-checked {
-  font-size: calc(44rpx * var(--fs, 1));
-  color: var(--brand);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.imp-note {
-  padding: 8rpx 48rpx 24rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  color: var(--text3);
-  line-height: 1.5;
-}
-
-/* ===== 云备份解锁选择弹层（三动作：看视频 / 开通会员 / 暂不） ===== */
-/* 顶部风险告知行：数据丢失痛点前置（转化位），主文色 + 28rpx 与 note 拉开差距，仍弱于会员卡标题 */
-.unlock-risk {
-  padding: 4rpx 8rpx 16rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text);
-  line-height: 1.6;
-}
-/* 会员卡：结构迁 WeUI cell 原语（weui-cell__bd/desc/ft，标题 34rpx 主文档），只做弹层内覆盖：
-   上下 24rpx 紧凑、左右 8rpx 与 risk/note 对齐（面板已有 32rpx 横向 padding）；
-   点击跳会员中心但压掉 WeUI cell 的 :active 灰底——footer 已有「暂不/看视频」双按钮，
-   避免区域内双可点目标都带按压反馈；价格金色不加粗，与 cell 主文同字号 */
-.unlock-cell {
-  padding: 24rpx 8rpx;
-}
+.db-intro { margin: 24rpx 32rpx 8rpx; padding: 32rpx; border-radius: 20rpx; background: var(--card); }
+.db-intro__title { font-size: calc(34rpx * var(--fs, 1)); font-weight: 600; color: var(--text); line-height: 1.3; }
+.db-intro__desc { margin-top: 16rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--text2); line-height: 1.6; }
+.db-intro__meta { margin-top: 24rpx; font-size: calc(26rpx * var(--fs, 1)); color: var(--text3); line-height: 1.5; }
+.db-intro__warn { margin-top: 8rpx; font-size: calc(26rpx * var(--fs, 1)); color: var(--danger); line-height: 1.5; }
+.db-title-row { display: flex; align-items: center; }
+.db-badge { margin-left: 12rpx; padding: 2rpx 12rpx; border-radius: 8rpx; background: var(--brand); color: #fff;
+  font-size: calc(20rpx * var(--fs, 1)); font-weight: 400; line-height: 1.4; }
+.db-badge--gold { background: #d29a3a; }
+.db-danger { color: var(--danger); }
+.imp-list { padding: 0 32rpx 8rpx; }
+.imp-row { display: flex; align-items: center; padding: 24rpx 16rpx; border-radius: 12rpx;
+  transition: background-color 0.15s ease; }
+.imp-row-hover { background: var(--cell-active); }
+.imp-name { flex: 1; min-width: 0; padding-left: 24rpx; font-size: calc(32rpx * var(--fs, 1)); color: var(--text);
+  line-height: 1.4; }
+.imp-row .weui-icon-checked { font-size: calc(44rpx * var(--fs, 1)); color: var(--brand); line-height: 1; flex-shrink: 0; }
+.imp-note { padding: 8rpx 48rpx 24rpx; font-size: calc(24rpx * var(--fs, 1)); color: var(--text3); line-height: 1.5; }
+.unlock-risk { padding: 4rpx 8rpx 16rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--text); line-height: 1.6; }
+.unlock-cell { padding: 24rpx 8rpx; }
 .unlock-cell.weui-cell:active { background: transparent; }
-.unlock-buy__title {
-  display: flex;
-  align-items: center;
-  font-size: calc(34rpx * var(--fs, 1));
-  line-height: 1.41176471;
-}
-.unlock-buy__price {
-  margin-right: 8rpx;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: #d29a3a;
-}
-.unlock-note {
-  padding: 4rpx 8rpx 8rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  color: var(--text3);
-  line-height: 1.5;
-}
-.db-link {
-  color: var(--brand);
-}
+.unlock-buy__title { display: flex; align-items: center; font-size: calc(34rpx * var(--fs, 1)); line-height: 1.41176471; }
+.unlock-buy__price { margin-right: 8rpx; font-size: calc(34rpx * var(--fs, 1)); color: #d29a3a; }
+.unlock-note { padding: 4rpx 8rpx 8rpx; font-size: calc(24rpx * var(--fs, 1)); color: var(--text3); line-height: 1.5; }
+.db-link { color: var(--brand); }

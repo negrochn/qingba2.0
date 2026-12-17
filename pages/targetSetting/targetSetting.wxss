@@ -1,34 +1,5 @@
-/* 阶段目标时长设置页
-   弹层外壳（蒙层 / 面板 / 抓手 / 头部 / 操作区容器）走 components/half-sheet，
-   本页只提供弹层内的内容样式（表单卡片 / 快捷值 / 恢复默认） */
-page {
-  background: var(--bg);
-}
-
-/* 说明文字：与 .weui-cells__title 同档字号，颜色更浅 */
-.ts-tips {
-  padding: 12rpx 32rpx 0;
-  font-size: calc(24rpx * var(--fs, 1));
-  line-height: 1.6;
-  color: var(--text3);
-}
-
-/* 右侧「值 + 已自定义标签」的间距（箭头自带 margin-left:12rpx，标签补同值） */
-.ts-cell-tag {
-  margin-left: 12rpx;
-  white-space: nowrap;
-}
-
-/* ====== 表单 / 快捷值：已收敛到 app.wxss 的「弹层表单」原语（原先本页复制了一份） ====== */
-
-/* 恢复默认：文字按钮，只在已有覆盖时出现 */
-.ts-restore {
-  text-align: center;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text2);
-  padding: 8rpx 0 24rpx;
-}
+page { background: var(--bg); }
+.ts-tips { padding: 12rpx 32rpx 0; font-size: calc(24rpx * var(--fs, 1)); line-height: 1.6; color: var(--text3); }
+.ts-cell-tag { margin-left: 12rpx; white-space: nowrap; }
+.ts-restore { text-align: center; font-size: calc(28rpx * var(--fs, 1)); color: var(--text2); padding: 8rpx 0 24rpx; }
 .ts-restore:active { opacity: 0.6; }
-
-/* 弹窗内按钮的等宽由全局 .weui-btn-area_inline 提供，与内容的间距由 half-sheet 的
-   .hsc-footer 承担；字体基准与深色蒙层同样在 half-sheet 组件内，本页无需覆盖 */

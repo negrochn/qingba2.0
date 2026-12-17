@@ -1,130 +1,32 @@
-/* ===== 路线页（WeUI 风格：顶部当前孩子 + 当前阶段入口 + 时间线分组列表） ===== */
-
-/* ① 当前孩子 cell（仅多孩显示）：头像 + 摘要，右侧「切换」弹切换弹层 */
-/* ①-b 当前阶段：高亮底色只作用于「当前」那一行（.current-cell）；
-      容器回归 .weui-cells 默认（白底 + 上下通栏线），与下方「学习路线」组外观一致 */
 .current-cell { background: rgba(7, 193, 96, 0.10); }
 .current-cell:active { background: rgba(7, 193, 96, 0.18); }
-.current-cell-hover  { background: rgba(7, 193, 96, 0.18); }
-
-/* ①-c 未设置当前阶段的引导行：占位主文弱化，右侧行动文字用品牌绿 */
-.route-unset {
-  color: var(--text2);                 /* 占位而非真值，用次级色 */
-}
-.route-cta {
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--brand);                 /* 行动点用品牌绿，与「去选择」语义一致 */
-}
-
-/* ② 时间线列表：右侧节点（weui-cell__ft）+ 竖向连接线 */
-.route-cell {
-  align-items: stretch;                    /* 节点列撑满行高，供连接线延伸 */
-}
-
-.route-node-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 4rpx;
-}
-
-.route-node {
-  flex-shrink: 0;
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 50%;
-  border: 2rpx solid var(--text3);   /* 描边式节点：状态由 border-color 区分 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card2);
-  color: var(--text3);
-  box-sizing: border-box;
-}
-.route-node .iconfont {
-  font-size: calc(34rpx * var(--fs, 1)) !important;
-}
-
-.route-node.current { border: 0; background: transparent; }   /* 当前节点去描边/底色，仅靠 cell 绿底 + 箭头表达 */
-.route-node.current .iconfont { color: var(--text3); }   /* 当前节点图标用正常箭头色，而非品牌绿 */
-.route-node.done    { border-color: var(--brand); color: var(--brand); }   /* 已完成：品牌绿描边 + 绿图标 */
-.route-node.locked  { border: 0; }   /* 未解锁：去描边，仅靠灰底 + 锁图标表达 */
-/* unset（未设置当前阶段）：不额外设规则，沿用中性描边空圈，表达"待选择"而非"未解锁" */
-/* optional（大循环调整支线小段）：中性虚线空圈 + 微降不透明度——
-   「可选补救路径」而非「未解锁」；「可跳过」语义由名称旁文字徽标传达 */
+.current-cell-hover { background: rgba(7, 193, 96, 0.18); }
+.route-unset { color: var(--text2); }
+.route-cta { font-size: calc(28rpx * var(--fs, 1)); color: var(--brand); }
+.route-cell { align-items: stretch; }
+.route-node-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 4rpx; }
+.route-node { flex-shrink: 0; width: 44rpx; height: 44rpx; border-radius: 50%; border: 2rpx solid var(--text3);
+  display: flex; align-items: center; justify-content: center; background: var(--card2); color: var(--text3);
+  box-sizing: border-box; }
+.route-node .iconfont { font-size: calc(34rpx * var(--fs, 1)) !important; }
+.route-node.current { border: 0; background: transparent; }
+.route-node.current .iconfont { color: var(--text3); }
+.route-node.done { border-color: var(--brand); color: var(--brand); }
+.route-node.locked { border: 0; }
 .route-node.optional { border-style: dashed; opacity: 0.75; }
-
-/* 连接线：无节点时贯穿整行高度（末行无线） */
-.route-node-line {
-  flex: 1;
-  width: 1px;
-  background: var(--divider);
-  transform: scaleX(0.5);         /* 竖线：横向缩放 */
-  transform-origin: center;       /* 节点列本就居中，锚定中心不漂移 */
-}
-
-/* ③ 阶段名 / 副信息 */
-.route-name {
-  font-size: calc(34rpx * var(--fs, 1));   /* 17px 主文，字重同全局 .weui-cell__bd_text（400） */
-  color: var(--text);
-}
-/* 「可选」徽标（大循环调整支线）：低调小 tag——支线是极少数用户才碰的路径，
-   不能抢主线时间线视觉；颜色走变量，深色自动适配 */
-.route-badge {
-  display: inline-block;
-  margin-left: 12rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 8rpx;
-  font-size: calc(20rpx * var(--fs, 1));
-  font-weight: 400;
-  line-height: 1.4;
-  vertical-align: middle;
-  color: var(--text3);
-  background: var(--card2);
-  border: 1rpx solid var(--divider);
-}
-/* ③-b 进入 / 晋级条件（弱化说明，细线与主信息区隔开） */
-.route-req {
-  position: relative;
-  margin-top: 16rpx;
-  padding-top: 12rpx;
-}
-.route-req::before {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  pointer-events: none;
-}
-.route-req-row {
-  display: flex;
-  align-items: baseline;
-  margin-top: 6rpx;
-}
+.route-node-line { flex: 1; width: 1px; background: var(--divider); transform: scaleX(0.5); transform-origin: center; }
+.route-name { font-size: calc(34rpx * var(--fs, 1)); color: var(--text); }
+.route-badge { display: inline-block; margin-left: 12rpx; padding: 2rpx 12rpx; border-radius: 8rpx;
+  font-size: calc(20rpx * var(--fs, 1)); font-weight: 400; line-height: 1.4; vertical-align: middle; color: var(--text3);
+  background: var(--card2); border: 1rpx solid var(--divider); }
+.route-req { position: relative; margin-top: 16rpx; padding-top: 12rpx; }
+.route-req::before { content: ' '; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--divider); transform: scaleY(0.5); transform-origin: top; pointer-events: none; }
+.route-req-row { display: flex; align-items: baseline; margin-top: 6rpx; }
 .route-req-row:first-child { margin-top: 0; }
-.route-req-label {
-  flex-shrink: 0;
-  width: 72rpx;
-  font-size: calc(28rpx * var(--fs, 1));   /* 14px 次级 */
-  color: var(--text3);
-}
-.route-req-value {
-  flex: 1;
-  font-size: calc(28rpx * var(--fs, 1));   /* 14px 次级 */
-  color: var(--text2);
-  line-height: 1.5;
-}
-
-/* ④ 右侧：仅保留时间线（节点 + 连接线），整体靠右 */
-.route-cell .weui-cell__ft {
-  display: flex;
-  align-items: stretch;            /* 让连接线撑满整行高度，跨行连续 */
-}
-
-/* ⑤ 深色：仅当前阶段高亮底色需加深，其余走变量自动适配 */
+.route-req-label { flex-shrink: 0; width: 72rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--text3); }
+.route-req-value { flex: 1; font-size: calc(28rpx * var(--fs, 1)); color: var(--text2); line-height: 1.5; }
+.route-cell .weui-cell__ft { display: flex; align-items: stretch; }
 .dm-dark .current-cell { background: rgba(7, 193, 96, 0.20); }
 .dm-dark .current-cell:active { background: rgba(7, 193, 96, 0.28); }
 @media (prefers-color-scheme: dark) {

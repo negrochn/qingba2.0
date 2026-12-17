@@ -1,26 +1,17 @@
 <view class="container {{fontClass}} {{darkClass}}">
-  <!-- 日期 / 阶段：直接用全局 .weui-cells（白底 + 上下通栏线现成，不必自绘复刻）。
-       「学习内容」标题分隔出的记录行块仍用自绘的 .bf-rows（那块的行不是 .weui-cell）。
-       行间线走 .weui-cell::before 的 left:32rpx 缩进细线 —— picker 包了一层会让每个 cell
-       都命中 :first-child（两行线一起被关掉），故非首个 picker 里的 cell 在 wxss 里显式开线 -->
   <view class="weui-cells">
     <picker mode="date" value="{{dateStr}}" end="{{todayStr}}" bindchange="onDateChange">
       <view class="weui-cell weui-cell_access">
-        <view class="weui-cell__bd">
-          <text class="weui-cell__bd_text">日期</text>
-        </view>
+        <view class="weui-cell__bd"><text class="weui-cell__bd_text">日期</text></view>
         <view class="weui-cell__ft">
           <text class="weui-cell__ft_value">{{dateText}}</text>
           <text class="iconfont icon-right"></text>
         </view>
       </view>
     </picker>
-
     <picker mode="selector" range="{{stageNames}}" value="{{stageIndex}}" bindchange="onStageChange">
       <view class="weui-cell weui-cell_access">
-        <view class="weui-cell__bd">
-          <text class="weui-cell__bd_text">阶段</text>
-        </view>
+        <view class="weui-cell__bd"><text class="weui-cell__bd_text">阶段</text></view>
         <view class="weui-cell__ft">
           <text class="weui-cell__ft_value">{{selectedStageName || '请选择'}}</text>
           <text class="iconfont icon-right"></text>
@@ -28,7 +19,6 @@
       </view>
     </picker>
   </view>
-
   <view class="weui-cells__title">学习内容</view>
   <view class="bf-rows">
     <view class="bf-row" wx:for="{{rows}}" wx:key="rid">
@@ -37,56 +27,24 @@
         <text class="bf-res-group" wx:if="{{item.groupLabel}}">{{item.groupLabel}}</text>
       </view>
       <view class="bf-dur">
-        <!-- 弹层打开期间把 <input> 整体移出 DOM、换成纯文本：
-             键盘必须有「聚焦的输入框」作宿主，输入框不在了，它就不可能继续挂着、也不会被弹层的
-             入场动画重新拉起。这是结构性保证 —— 不依赖 focus 属性的未文档化语义、不依赖
-             wx.hideKeyboard 在哪些机型生效、也不依赖收键盘与弹层渲染谁先谁后（前两种做法真机均无效）。
-             代价仅是：弹层打开期间时长以纯文本呈现，视觉与输入框一致（同宽同档同对齐） -->
-        <input
-          wx:if="{{!pickerShow}}"
-          class="bf-dur-input"
-          type="number"
-          placeholder="0"
-          placeholder-class="bf-dur-ph"
-          value="{{item.durationInput}}"
-          focus="{{focusRowKey === item.rid}}"
-          data-rid="{{item.rid}}"
-          confirm-type="done"
-          bindfocus="onDurationFocus"
-          bindinput="onDurationInput"
-          bindconfirm="onDurationConfirm"
-        />
+        <input wx:if="{{!pickerShow}}" class="bf-dur-input" type="number" placeholder="0"
+          placeholder-class="bf-dur-ph" value="{{item.durationInput}}" focus="{{focusRowKey === item.rid}}"
+          data-rid="{{item.rid}}" confirm-type="done" bindfocus="onDurationFocus" bindinput="onDurationInput"
+          bindconfirm="onDurationConfirm" />
         <text wx:else class="bf-dur-input bf-dur-static {{item.durationInput ? '' : 'bf-dur-ph'}}">{{item.durationInput || '0'}}</text>
         <text class="bf-dur-unit">分钟</text>
       </view>
       <view class="bf-del iconfont icon-close" data-rid="{{item.rid}}" catchtap="onRemoveRow"></view>
     </view>
-
     <view class="bf-add" bindtap="onAddRow">＋ 添加一条</view>
   </view>
-
-  <!-- 熏听折算说明：仅当行里出现熏听素材时出现 -->
   <view class="weui-cells__tips" wx:if="{{listeningTip}}">{{listeningTip}}</view>
   <view class="weui-cells__tips">同一天可以添加多条，不同资源 / 时长各占一条。补录后可在「打卡记录」里编辑或删除。</view>
-
-  <!-- 底部固定栏：实时汇总 + 一次提交 -->
   <view class="bf-footer">
     <view class="bf-summary">{{totalText}}</view>
-    <button
-      class="weui-btn weui-btn_block {{canSubmit ? 'weui-btn_primary' : 'weui-btn_disabled'}}"
-      bindtap="submit"
-    >确认补录</button>
+    <button class="weui-btn weui-btn_block {{canSubmit ? 'weui-btn_primary' : 'weui-btn_disabled'}}"
+      bindtap="submit">确认补录</button>
   </view>
-
-  <!-- 资源选择器（双列：左分组 / 右资源） -->
-  <resource-picker
-    show="{{pickerShow}}"
-    stage-id="{{selectedStageId}}"
-    value="{{pickerValue}}"
-    font-class="{{fontClass}}"
-    dark-class="{{darkClass}}"
-    bind:change="onResourceChange"
-    bind:close="onPickerClose"
-  />
-
+  <resource-picker show="{{pickerShow}}" stage-id="{{selectedStageId}}" value="{{pickerValue}}"
+    font-class="{{fontClass}}" dark-class="{{darkClass}}" bind:change="onResourceChange" bind:close="onPickerClose" />
 </view>

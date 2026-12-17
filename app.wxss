@@ -1,503 +1,88 @@
-/* 全局样式 —— 设计系统以 WeUI 官方（Tencent/weui v2.6.26）为权威来源，
-   全部色板 / 字号 / 间距 / 圆角沿用 .codebuddy/skills/ui-design-spec 的 token。
-   类名采用 WeUI 规范（.weui-*）。颜色统一引用项目 --* 变量（已对齐 WeUI，见 skill design-tokens.md §9）。 */
-
-/* 可被自定义组件复用的样式抽到 styles/ 下，由 app.wxss 与组件共同 @import，
-   保证全项目只有一份来源（详见各文件头注释）：
-     styles/weui-cells.wxss  —— 列表分组 / 单元格 / 单选
-     styles/iconfont.wxss    —— .iconfont / .icon-* 字形类（@font-face 仍在下方本文件注册）
-     styles/checkin-matrix.wxss —— 打卡矩阵（成绩单列表页 / 详情页共用） */
 @import "./styles/weui-cells.wxss";
 @import "./styles/iconfont.wxss";
 @import "./styles/checkin-matrix.wxss";
 @import "./styles/empty-state.wxss";
-
-/* ===== 主题色板（--* 变量，已对齐 WeUI） =====
-   浅色为默认；深色通过根节点 class 切换 CSS 变量（现只挂 dm-auto = 跟随系统，
-   dm-light / dm-dark 两个手动档已移除，规则体保留为休眠机制）。
-   对应 WeUI：--bg=BG-0 / --card=BG-2 / --text=FG-0(主文字) / --text2=FG-1(次级) /
-   --text3=FG-2(三级·占位) / --divider≈FG-3 / --brand=BRAND /
-   --danger=RED / --cell-active≈BG-COLOR-ACTIVE / --btn-default=FG-5(默认按钮底) */
-page {
-  --bg: #ededed;
-  --card: #ffffff;
-  --card2: #f7f7f7;
-  --text: #1a1a1a;                  /* FG-0 rgba(0,0,0,.9) 主文字 */
-  --text2: #737373;                 /* FG-1 rgba(0,0,0,.55) 次级：标题 / 说明 / cell 值 */
-  --text3: #b2b2b2;                 /* FG-2 rgba(0,0,0,.3) 三级 / 占位 */
-  --divider: #e5e5e5;               /* ≈FG-3 rgba(0,0,0,.1) 分隔线 */
-  --brand: #07C160;
-  --danger: #fa5151;               /* RED light */
-  --cell-active: #ececec;          /* BG-COLOR-ACTIVE light */
-  /* 默认按钮底（= WeUI FG-5）：**必须是半透明叠加、不能是不透明实色**。
-     同一枚 .weui-btn_default 既要落在页面 --bg 上（stage 的「晋级下一阶段」），
-     又要落在 --card 上（弹窗里的「取消」）——取任一实色都只适配一种底，
-     在另一种底上就会与背景同色而隐形（历史两次踩坑：--cell-active 撞 --bg、--card 撞 --card） */
-  --btn-default: rgba(0, 0, 0, 0.05);
-  /* 默认浅色背景；系统深色时由下方 media query 覆盖为深色。
-     这里不能用 var(--bg) —— dm-light/dm-dark 类挂在 .container 上，
-     变量只能向下继承，page 上解析到的永远是基础值 #ededed。*/
-  background-color: #ededed;
-  color: var(--text);
-  font-size: calc(28rpx * var(--fs, 1));
-  line-height: 1.6;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-
-/* 跟随系统深色：把 page 背景改为深色，覆盖 app.json.backgroundColor 的固定值。
-   解决 nav bar 下方露出 page 浅色底的小亮色条问题。*/
+page { --bg: #ededed; --card: #ffffff; --card2: #f7f7f7; --text: #1a1a1a; --text2: #737373; --text3: #b2b2b2;
+  --divider: #e5e5e5; --brand: #07C160; --danger: #fa5151; --cell-active: #ececec; --btn-default: rgba(0, 0, 0, 0.05);
+  background-color: #ededed; color: var(--text); font-size: calc(28rpx * var(--fs, 1)); line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; }
 @media (prefers-color-scheme: dark) {
   page { background-color: #111; }
 }
-
-view, text {
-  box-sizing: border-box;
-}
-
-/* iconfont 字族：base64 data URI 在全局 app.wxss 内联注册 @font-face。
-   之前 WXSS 用本地相对路径的 @font-face 被开发者工具强制改写为 -do-not-use-local-path- 拒绝加载；
-   而 wx.loadFontFace 在 App.onLaunch 调用仅作用于 App 所在 webview，无法跨页面下发到各页面 webview。
-   全局 app.wxss 会注入每个页面 webview，故在此内联注册字族后所有页面可直接使用。
-   关键坑：微信开发者工具内置 Chromium 对 woff 的 data URI 渲染支持很差（真机 WebView 正常），
-   单独用 woff 时模拟器里图标会变成方块/异常。故 src 顺序为 ttf 优先（开发者工具与真机都能识别 ttf），
-   woff 兜底（体积更小），二者都内联，所有页面 webview 通用。 */
-@font-face {
-  font-family: "iconfont";
-      src: url(data:application/x-font-ttf;base64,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) format("truetype"),
+view, text { box-sizing: border-box; }
+/* 修改字体后用 scripts/gen_iconfont_base64.ps1 更新两个 src。 */
+@font-face { font-family: "iconfont";
+  src: url(data:application/x-font-ttf;base64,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) format("truetype"),
          url(data:application/font-woff;base64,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) format("woff");
-  font-weight: normal;
-  font-style: normal;
-}
-
-/* 手动浅色（系统深色时强制浅色内容区） */
-.dm-light {
-  --bg: #ededed;
-  --card: #ffffff;
-  --card2: #f7f7f7;
-  --text: #1a1a1a;                  /* FG-0 主文字 */
-  --text2: #737373;                 /* FG-1 次级 */
-  --text3: #b2b2b2;                 /* FG-2 三级 / 占位 */
-  --divider: #e5e5e5;               /* ≈FG-3 分隔线 */
-  --brand: #07C160;
-  --danger: #fa5151;               /* RED light */
-  --cell-active: #ececec;          /* BG-COLOR-ACTIVE light */
-  --btn-default: rgba(0, 0, 0, 0.05);   /* FG-5 light：默认按钮底 */
-}
-
-/* 手动深色（微信官方深色色板：BG #111 / 卡片 BG-2 #191919 / 文字 FG-0 .8 / FG-1 .5 / FG-2 .3） */
-.dm-dark {
-  --bg: #111111;
-  --card: #191919;
-  --card2: #202020;
-  --text: rgba(255, 255, 255, 0.8);     /* FG-0 dark 主文字 */
-  --text2: rgba(255, 255, 255, 0.5);    /* FG-1 dark 次级 */
-  --text3: rgba(255, 255, 255, 0.3);    /* FG-2 dark 三级 / 占位 */
-  --divider: rgba(255, 255, 255, 0.1);
-  --brand: #07C160;
-  --danger: #fa5151;               /* RED dark（与浅色一致，WeUI RED 不随深浅变化） */
-  --cell-active: #373737;          /* BG-COLOR-ACTIVE dark */
-  --btn-default: rgba(255, 255, 255, 0.1);   /* FG-5 dark：默认按钮底 */
-}
-
-/* 跟随系统 */
+  font-weight: normal; font-style: normal; }
+/* 日常使用 dm-auto，保留手动浅色和深色的主题变量。 */
+.dm-light { --bg: #ededed; --card: #ffffff; --card2: #f7f7f7; --text: #1a1a1a; --text2: #737373; --text3: #b2b2b2;
+  --divider: #e5e5e5; --brand: #07C160; --danger: #fa5151; --cell-active: #ececec; --btn-default: rgba(0, 0, 0, 0.05); }
+.dm-dark { --bg: #111111; --card: #191919; --card2: #202020; --text: rgba(255, 255, 255, 0.8);
+  --text2: rgba(255, 255, 255, 0.5); --text3: rgba(255, 255, 255, 0.3); --divider: rgba(255, 255, 255, 0.1);
+  --brand: #07C160; --danger: #fa5151; --cell-active: #373737; --btn-default: rgba(255, 255, 255, 0.1); }
 @media (prefers-color-scheme: dark) {
-  .dm-auto {
-    --bg: #111111;
-    --card: #191919;
-    --card2: #202020;
-    --text: rgba(255, 255, 255, 0.8);     /* FG-0 dark 主文字 */
-    --text2: rgba(255, 255, 255, 0.5);    /* FG-1 dark 次级 */
-    --text3: rgba(255, 255, 255, 0.3);    /* FG-2 dark 三级 / 占位 */
-    --divider: rgba(255, 255, 255, 0.1);
-    --brand: #07C160;
-    --danger: #fa5151;               /* RED dark（与浅色一致，WeUI RED 不随深浅变化） */
-    --cell-active: #373737;          /* BG-COLOR-ACTIVE dark */
-    --btn-default: rgba(255, 255, 255, 0.1);   /* FG-5 dark：默认按钮底 */
-  }
+  .dm-auto { --bg: #111111; --card: #191919; --card2: #202020; --text: rgba(255, 255, 255, 0.8);
+    --text2: rgba(255, 255, 255, 0.5); --text3: rgba(255, 255, 255, 0.3); --divider: rgba(255, 255, 255, 0.1);
+    --brand: #07C160; --danger: #fa5151; --cell-active: #373737; --btn-default: rgba(255, 255, 255, 0.1); }
 }
-
-/* ===== 字号档位（无障碍：跟随系统字号缩放） =====
-   档位 class 挂在页面根节点上，子节点所有 calc(Nrpx * var(--fs)) 自动缩放 */
 .fs-small { --fs: 0.9; font-size: calc(28rpx * var(--fs, 1)); }
 .fs-normal { --fs: 1; font-size: calc(28rpx * var(--fs, 1)); }
 .fs-large { --fs: 1.15; font-size: calc(28rpx * var(--fs, 1)); }
 .fs-xlarge { --fs: 1.3; font-size: calc(28rpx * var(--fs, 1)); }
-
-/* ============================================================
-   原语：孩子头像（多孩功能共用：首页切换器 / 路线页 cell /
-   孩子管理页 / 切换弹层组件）
-   圆形色板底 + 白字首字；色板 green/blue/orange/purple/pink 按添加顺序循环
-   ============================================================ */
-.cp-av {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: calc(28rpx * var(--fs, 1));
-  font-weight: 500;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.cp-av--green  { background: #07C160; }
-.cp-av--blue   { background: #10AEFF; }
+.cp-av { width: 72rpx; height: 72rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: calc(28rpx * var(--fs, 1)); font-weight: 500; line-height: 1; flex-shrink: 0; }
+.cp-av--green { background: #07C160; }
+.cp-av--blue { background: #10AEFF; }
 .cp-av--orange { background: #FA9D3B; }
 .cp-av--purple { background: #6467F0; }
-.cp-av--pink   { background: #FA5151; }
-
-/* ===== 页面容器（统一底部安全区留白） ===== */
-/* 注：页面背景挂在 .container 上而非 page 上 —— dm-light/dm-dark 类挂在此元素，
-   var(--bg) 才能正确解析跟随；page 上的 var(--bg) 永远是基础值 */
-.container {
-  padding: 0 0 calc(env(safe-area-inset-bottom) + 32rpx);
-  box-sizing: border-box;
-  min-height: 100vh;
-  background-color: var(--bg);
-}
-
-/* ===== 间距工具类（统一分割/留白，按需扩展） =====
-   mb-<n> = margin-bottom <n>rpx */
-.mb-8 { margin-bottom: 8rpx; }
+.cp-av--pink { background: #FA5151; }
+.container { padding: 0 0 calc(env(safe-area-inset-bottom) + 32rpx); box-sizing: border-box; min-height: 100vh;
+  background-color: var(--bg); }
 .mb-16 { margin-bottom: 16rpx; }
-.mb-24 { margin-bottom: 24rpx; }
-.mt-16 { margin-top: 16rpx; }
-.mt-24 { margin-top: 24rpx; }
-
-/* ============================================================
-   原语 4：按钮 Button
-   默认高 48px(96rpx)、圆角 8px(16rpx)；变体 primary(绿)/default(灰)/warn(红)/disabled
-   ============================================================ */
-.weui-btn {
-  display: block;
-  width: auto;
-  max-width: 560rpx;
-  margin: 0 auto;
-  padding: 24rpx 48rpx;            /* 高 ≈ 96rpx（@weuiBtnHeight 48px） */
-  font-size: calc(34rpx * var(--fs, 1));
-  font-weight: 500;
-  line-height: 1.41176471;
-  text-align: center;
-  color: #fff;
-  border-radius: 16rpx;            /* @weuiBtnBorderRadius 8px */
-  border: none;
-  box-sizing: border-box;
-  position: relative;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  user-select: none;
-}
+.weui-btn { display: block; width: auto; max-width: 560rpx; margin: 0 auto; padding: 24rpx 48rpx;
+  font-size: calc(34rpx * var(--fs, 1)); font-weight: 500; line-height: 1.41176471; text-align: center; color: #fff;
+  border-radius: 16rpx; border: none; box-sizing: border-box; position: relative;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0); user-select: none; }
 .weui-btn::after { border: none; }
 .weui-btn:active { opacity: 0.85; }
-
 .weui-btn_primary { background-color: var(--brand); color: #fff; }
-/* 默认按钮底 = WeUI 官方 FG-5 的半透明叠加（项目令牌 --btn-default）。
-   这里**不能用不透明实色**：同一枚按钮既要落在页面 --bg 上
-   （stage 的「晋级下一阶段」进度按钮 —— 它靠 transparent 透出这层底色），
-   又要落在 --card 上（弹窗里的「取消」），而 .weui-btn::after 的边框已按项目约定去掉，
-   实色必有一处与背景同色而隐形。两次踩坑：先用 --cell-active
-   （#ececec vs --bg #ededed 只差 1 个色阶），后改 --card（又正好等于弹窗自身底色）。 */
 .weui-btn_default { background-color: var(--btn-default); color: var(--text); }
 .weui-btn_warn { background-color: var(--danger); color: #fff; }
 .weui-btn_disabled { background-color: #C7C7CC; color: #fff; pointer-events: none; }
 .weui-btn_disabled:active { opacity: 1; }
-/* 深色禁用色：原写的是 .dm-dark，但深色已固定跟随系统、dm-dark 不再挂载，
-   故必须改成 .dm-auto + 媒体查询才生效 */
 @media (prefers-color-scheme: dark) {
   .dm-auto .weui-btn_disabled { background-color: #3A3A3C; }
 }
-
-/* 满宽：用 .weui-btn.weui-btn_block 提高特异性(0,2,0)，盖过原生 button 默认
-   wx-button:not([size=mini]) 的 width:184px(0,1,1)，否则满宽不生效 */
-.weui-btn.weui-btn_block {
-  display: block;
-  width: 100%;
-  max-width: none;
-  margin-left: 0;
-  margin-right: 0;
-}
-.weui-btn_inline { display: inline-block; }
-
-/* 按钮区：居中堆叠（上 48px） / 并排 / 底部固定栏 */
-.weui-btn-area {
-  padding: 96rpx 32rpx 16rpx;     /* 上48px(96rpx) 左右16px(32rpx) 下8px(16rpx)，对齐 @weuiBtnAreaGap */
-  box-sizing: border-box;
-}
-.weui-btn-area_inline {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 32rpx;                      /* @weuiBtnDefaultGap 16px(32rpx) */
-  padding: 16rpx 32rpx;
-  box-sizing: border-box;
-}
+.weui-btn.weui-btn_block { display: block; width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
+.weui-btn-area { padding: 96rpx 32rpx 16rpx; box-sizing: border-box; }
+.weui-btn-area_inline { display: flex; justify-content: center; align-items: center; gap: 32rpx; padding: 16rpx 32rpx;
+  box-sizing: border-box; }
 .weui-btn-area_inline .weui-btn { flex: 1; max-width: none; margin: 0; }
-.weui-btn-bar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 32rpx;
-  padding: 16rpx 32rpx calc(env(safe-area-inset-bottom) + 32rpx);
-  background: var(--card);
-  box-sizing: border-box;
-}
-
-/* ============================================================
-   原语 10：徽标 / 标签 Badge / Tag
-   ============================================================ */
-.weui-badge {
-  display: inline-block;
-  padding: 2rpx 12rpx;
-  min-width: 32rpx;
-  background: var(--danger);
-  color: #fff;
-  font-size: calc(24rpx * var(--fs, 1));
-  border-radius: 32rpx;
-  line-height: 1.2;
-  text-align: center;
-}
-.weui-cell__ft .weui-badge { margin-left: 16rpx; }
-
-.weui-tag {
-  display: inline-block;
-  padding: 4rpx 16rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  border-radius: 8rpx;
-  line-height: 1.4;
-}
+.weui-tag { display: inline-block; padding: 4rpx 16rpx; font-size: calc(24rpx * var(--fs, 1)); border-radius: 8rpx;
+  line-height: 1.4; }
 .weui-tag_default { color: var(--text2); background: var(--card2); }
-
-/* ============================================================
-   原语 8：弹窗类 Dialog / ActionSheet / Toast
-   蒙层 OVERLAY；dialog 卡片 #fff 圆角 12px(24rpx)；主操作 BRAND(品牌绿，项目约定)
-   ============================================================ */
-.weui-mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);   /* OVERLAY light */
-  z-index: 1000;
-}
-.dm-dark .weui-mask,
-.dm-auto .weui-mask { background: rgba(0, 0, 0, 0.8); }
-
-.weui-dialog {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 80%;
-  max-width: 640rpx;
-  background: var(--card);
-  border-radius: 24rpx;            /* @weuiDialogBorderRadius 12px */
-  text-align: center;
-  overflow: hidden;
-  z-index: 1001;
-}
-.weui-dialog__hd { padding: 64rpx 48rpx 32rpx; }
-.weui-dialog__title { font-weight: 500; font-size: calc(34rpx * var(--fs, 1)); line-height: 1.4; color: var(--text); }
-.weui-dialog__bd { padding: 0 48rpx; margin-bottom: 64rpx; font-size: calc(34rpx * var(--fs, 1)); line-height: 1.4; color: var(--text2); }
-.weui-dialog__bd:first-child { padding: 64rpx 48rpx 0; font-weight: 500; color: var(--text); }
-.weui-dialog__ft { position: relative; display: flex; }
-.weui-dialog__ft::before {
-  content: " ";
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--divider);             /* DIALOG-LINE-COLOR */
-  transform: scaleY(0.5);
-  transform-origin: top;
-}
-.weui-dialog__btn {
-  flex: 1;
-  padding: 40rpx 16rpx;
-  font-size: calc(34rpx * var(--fs, 1));
-  line-height: 1.41176471;
-  font-weight: 500;
-  color: var(--brand);             /* 主操作品牌绿（项目约定） */
-  position: relative;
-}
-.weui-dialog__btn::before {
-  content: " ";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 1px;
-  background: var(--divider);
-  transform: scaleX(0.5);
-  transform-origin: left;
-}
-.weui-dialog__btn:first-child::before { display: none; }
-.weui-dialog__btn:active { background: var(--cell-active); }
-.weui-dialog__btn_default { color: var(--text2); }
-.weui-dialog__btn_warn { color: var(--danger); }
-
-.weui-actionsheet {
-  position: fixed;
-  left: 0; bottom: 0;
-  width: 100%;
-  background: var(--card);
-  border-radius: 24rpx 24rpx 0 0;
-  z-index: 1001;
-}
-.weui-actionsheet__title { padding: 32rpx; color: var(--text2); font-size: calc(28rpx * var(--fs, 1)); text-align: center; }
-.weui-actionsheet__menu { background: var(--card); }
-.weui-actionsheet__cell {
-  position: relative;
-  padding: 36rpx;
-  text-align: center;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-}
-.weui-actionsheet__cell:active { background: var(--cell-active); }
-.weui-actionsheet__action { margin-top: 16rpx; background: var(--card); }
-
-.weui-toast {
-  position: fixed;
-  left: 50%; top: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.8);
-  color: #fff;
-  border-radius: 16rpx;
-  padding: 32rpx;
-  min-width: 240rpx;
-  text-align: center;
-  z-index: 5000;
-}
-.weui-toast__content { margin-top: 16rpx; font-size: calc(28rpx * var(--fs, 1)); }
-
-/* ============================================================
-   原语：弹层表单（卡片 + 行 + 控件 + 分段快捷值）
-   半屏弹层里的内容原语 —— components/half-sheet 只管外壳，内容样式归使用方。
-   原先在 pages/stage（打卡弹窗 / 晋级弹窗）、pages/myResources、pages/targetSetting
-   各存一份且取值一致，此处收敛为一处；改弹层表单观感只改这里。
-
-   用法：.form-card 包若干 .form-row，行间用全局 .weui-divider 分节；
-   只读参考行加 .form-row-static + .form-label-muted（整行降一级，不与可填项抢注意力）
-   ============================================================ */
-/* 底色取 --card2 而非 --card：与半屏弹层外壳（--card）拉开一档之后，
-   卡片的边界、16rpx 圆角与左右 32rpx 内缩才读得出来 —— 同色时这三样都不可见，
-   32rpx 内缩只会显得"没和弹层标题对齐"。
-   卡片变浅灰后，行按压反馈不能再用 --cell-active，见下方 .form-row:active */
-.form-card {
-  background: var(--card2);
-  border-radius: 16rpx;
-  padding: 0 32rpx;
-  margin-bottom: 20rpx;
-}
-/* 行高 112rpx = 56px = WeUI 的 cell 标准行高（@weuiCellHeight），
-   也是 backfill 页 .bf-row 的取值。
-   上下内边距 12rpx + 内容区 88rpx：输入框正好放得下 ——
-   只改 min-height 而不动 padding 的话，88rpx 的输入框会把这一行撑得比邻行高出一截 */
-.form-row {
-  display: flex;
-  align-items: center;
-  min-height: 112rpx;
-  padding: 12rpx 0;
-  box-sizing: border-box;
-}
-/* 按压反馈借 --divider 的色值：卡片底改为 --card2 后，--cell-active 的对比只剩 11 个色阶
-   （#ececec on #f7f7f7，按住几乎看不出来），而 --divider 浅色是实色 #e5e5e5、深色是
-   rgba(255,255,255,.1) 叠在 #202020 上 → 浅色差 18、深色差 23，与原先落在 --card 上的手感相当。
-   语义上 --divider 也是「一档浅灰」，与分隔线共用同一档色值，故未新增令牌；
-   ⚠️ 若将来把 .form-card 的底色改回 --card，这里应一并换回 --cell-active */
+.form-card { background: var(--card2); border-radius: 16rpx; padding: 0 32rpx; margin-bottom: 20rpx; }
+.form-row { display: flex; align-items: center; min-height: 112rpx; padding: 12rpx 0; box-sizing: border-box; }
 .form-row:active { background: var(--divider); }
-/* 只读行不给按压反馈，避免暗示可点 */
 .form-row-static:active { background: transparent; }
-.form-label {
-  flex-shrink: 0;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-  width: 140rpx;
-}
-/* 参考信息的标签降一级 */
+.form-label { flex-shrink: 0; font-size: calc(34rpx * var(--fs, 1)); color: var(--text); width: 140rpx; }
 .form-label-muted { color: var(--text2); }
-.form-right {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12rpx;
-}
-/* 输入框 88rpx（44pt）= 项目「可点项最小热区 ≥ 88rpx」的口径，与 backfill 的 .bf-dur-input、
-   editRecord 的 .cell-input 同值；正好等于行高 112rpx 减去上下 padding 24rpx */
-.form-field {
-  flex: 1;
-  text-align: right;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-  height: 88rpx;
-}
-.form-unit {
-  flex-shrink: 0;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text3);
-  margin-left: 8rpx;
-}
-/* 行内的只读值（右对齐由 .form-right 负责，这里只管字号与层级） */
-.form-static {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text2);
-}
-/* 行内的箭头：.weui-cell__ft .icon-right 只管 cell，form-row 需要自己一条 */
-.form-row .icon-right {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text3);
-  line-height: 1;
-  margin-left: 12rpx;
-  flex-shrink: 0;
-}
-
-/* 分段快捷值（打卡弹窗的 10/15/20/25/30 分钟、目标时长的 60H/80H） */
+.form-right { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 12rpx; }
+.form-field { flex: 1; text-align: right; font-size: calc(34rpx * var(--fs, 1)); color: var(--text); height: 88rpx; }
+.form-unit { flex-shrink: 0; font-size: calc(34rpx * var(--fs, 1)); color: var(--text3); margin-left: 8rpx; }
+.form-static { font-size: calc(34rpx * var(--fs, 1)); color: var(--text2); }
+.form-row .icon-right { font-size: calc(34rpx * var(--fs, 1)); color: var(--text3); line-height: 1; margin-left: 12rpx;
+  flex-shrink: 0; }
 .seg-control { display: flex; align-items: center; flex: 1; }
-/* 等宽变体：行内铺满（打卡弹窗的 5 个快捷时长用它） */
 .seg-control-grid .seg-item { flex: 1; text-align: center; }
-.seg-item {
-  height: 56rpx;
-  padding: 0 32rpx;
-  margin-left: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2rpx solid var(--divider);
-  border-radius: 8rpx;
-  background: var(--card);
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-  box-sizing: border-box;
-}
+.seg-item { height: 56rpx; padding: 0 32rpx; margin-left: 16rpx; display: flex; align-items: center;
+  justify-content: center; border: 2rpx solid var(--divider); border-radius: 8rpx; background: var(--card);
+  font-size: calc(34rpx * var(--fs, 1)); color: var(--text); box-sizing: border-box; }
 .seg-item:first-child { margin-left: 0; }
 .seg-item:active { background: var(--cell-active); }
 .seg-active { border-color: var(--brand); color: var(--brand); background: var(--card); }
-
-/* ============================================================
-   原语：卡片 .weui-panel（内容卡：圆角 + 极淡阴影，区别于裸列表）
-   ============================================================ */
-.weui-panel {
-  background: var(--card);
-  border-radius: 20rpx;           /* iOS 分组卡片圆角 10pt(20rpx) */
-  padding: 28rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
-}
-.weui-panel__hd {
-  font-size: calc(30rpx * var(--fs, 1));
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  margin-bottom: 16rpx;
-}
-.weui-panel__bd { color: var(--text); }
-
-/* ============================================================
-   记录标签配色（打卡记录列表：阶段 / 分类 / 备注 / 补录）
-   浅色「浅底深字」→ 深色「深底亮字」（同色相 16% 透明底）。
-   浅 / 深两档必须写在同一节：此前浅色留在 pages/records/records.wxss、
-   深色留在这里，两边分开维护，结果 .tag-stage 只补了浅色 ——
-   深色下「常规N」仍是 #fff7e6 浅底，在 #191919 卡片上亮成一块。
-   ============================================================ */
-/* 阶段标签（常规N）：金棕，与「科普拓展」的琥珀刻意错开一档 */
 .tag-stage { color: #7a5200; background: #fff7e6; }
-
-/* 各分类标签颜色 */
 .tag-group-main_picture_books { color: #1a5fb0; background: #e8f1fb; }
 .tag-group-main_graded_readers { color: #4a26a8; background: #f0eafc; }
 .tag-group-main_animations { color: #c4390e; background: #fff1ea; }
@@ -508,23 +93,9 @@ view, text {
 .tag-group-fusion_apps { color: #531dab; background: #f5f0ff; }
 .tag-group-listening_audio { color: #37474f; background: #eceff1; }
 .tag-group-default { color: var(--text3); background: var(--cell-active); }
-
-/* 备注：单行截断（颜色 / 底色见下方深色档配套） */
-.record-remark {
-  color: #52c41a;
-  background: #f0fff0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* 补录标记（中性灰，弱于分类彩色标签；走变量、无需深色档） */
-.record-backfill {
-  color: var(--text2);
-  background: var(--cell-active);
-}
-
-/* ---- 深色档 ---- */
+.record-remark { color: #52c41a; background: #f0fff0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.record-backfill { color: var(--text2); background: var(--cell-active); }
+.dm-dark .tag-stage { color: #e6a23c; background: rgba(230, 162, 60, 0.16); }
 .dm-dark .tag-group-main_picture_books { color: #7fb4f7; background: rgba(127, 180, 247, 0.16); }
 .dm-dark .tag-group-main_graded_readers { color: #b39df5; background: rgba(179, 157, 245, 0.16); }
 .dm-dark .tag-group-main_animations { color: #ff9c6e; background: rgba(255, 156, 110, 0.16); }
@@ -535,9 +106,8 @@ view, text {
 .dm-dark .tag-group-fusion_apps { color: #b37feb; background: rgba(179, 127, 235, 0.16); }
 .dm-dark .tag-group-listening_audio { color: #b0bec5; background: rgba(176, 190, 197, 0.16); }
 .dm-dark .record-remark { color: #95de64; background: rgba(149, 222, 100, 0.16); }
-.dm-dark .tag-stage { color: #e6a23c; background: rgba(230, 162, 60, 0.16); }
-
 @media (prefers-color-scheme: dark) {
+  .dm-auto .tag-stage { color: #e6a23c; background: rgba(230, 162, 60, 0.16); }
   .dm-auto .tag-group-main_picture_books { color: #7fb4f7; background: rgba(127, 180, 247, 0.16); }
   .dm-auto .tag-group-main_graded_readers { color: #b39df5; background: rgba(179, 157, 245, 0.16); }
   .dm-auto .tag-group-main_animations { color: #ff9c6e; background: rgba(255, 156, 110, 0.16); }
@@ -548,5 +118,4 @@ view, text {
   .dm-auto .tag-group-fusion_apps { color: #b37feb; background: rgba(179, 127, 235, 0.16); }
   .dm-auto .tag-group-listening_audio { color: #b0bec5; background: rgba(176, 190, 197, 0.16); }
   .dm-auto .record-remark { color: #95de64; background: rgba(149, 222, 100, 0.16); }
-  .dm-auto .tag-stage { color: #e6a23c; background: rgba(230, 162, 60, 0.16); }
 }

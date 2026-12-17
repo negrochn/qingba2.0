@@ -1,150 +1,43 @@
-/* ====== 关于庆爸2.0 - 文章写法（WeUI 官方数值 + TDesign 式 token 化） ======
-   数值：逐条照 WeUI 官方 article（weui/src/style/widget/weui-page/weui-article.less），
-        只做 px → rpx 与 calc(× var(--fs)) 两处改动。
-   结构：借 TDesign Typography 的**做法**（见 .codebuddy/skills/ui-design-spec 原语 21）：
-        ① 把「字号 + 行高 + 字重」绑成一组语义 token，各元素只引 token 名；
-        ② 行高与字号成对写死（不再写 line-height 倍率）；
-        ③ 间距走统一阶梯（取 TDesign --td-spacer 的 24 / 32 / 48 / 64 / 96rpx 档）。
-       注意：TDesign 的**字号数值**不适用于长文（其默认正文仅 14px、标题全是 600），
-        故只借做法不借数值 —— 正文仍是 WeUI 的 17px 阅读档。 */
-
-/* ===== 排版档位 token：改这里即可整页联动 ===== */
-.weui-article {
-  --art-h1: 44rpx;   --art-h1-lh: 60rpx;   --art-h1-w: 500;   /* 22px / 30px，官方 h1 */
-  --art-h2: 40rpx;   --art-h2-lh: 56rpx;   --art-h2-w: 500;   /* 20px / 28px，官方 h2 */
-  --art-h3: 34rpx;   --art-h3-lh: 48rpx;   --art-h3-w: 500;   /* 17px / 24px */
-  --art-h4: 34rpx;   --art-h4-lh: 48rpx;   --art-h4-w: 400;   /* 17px / 24px（官方 h4 不加粗） */
-  --art-body: 34rpx; --art-body-lh: 54rpx;                    /* 17px / 27px（≈ 官方 1.6 倍率） */
-  --art-note: 24rpx; --art-note-lh: 40rpx;                    /* 12px / 20px */
-  /* 间距阶梯：para = 段距，block = 同章块间，section = 章间距 */
-  --art-gap-para: 48rpx;
-  --art-gap-block: 64rpx;
-  --art-gap-section: 96rpx;
-
-  padding: 96rpx 48rpx;                    /* 官方 48px 24px */
-  font-size: calc(var(--art-body) * var(--fs, 1));
-  color: var(--text);                      /* FG-0 */
-  line-height: calc(var(--art-body-lh) * var(--fs, 1));
-}
-/* 分节容器：官方 section 下距 48px、嵌套逐级 32px / 24px。
-   官方章与章的间距全靠它（h2 自身没有上边距）——本页 h2 与 section 同级，
-   故把等量的 96rpx 上边距补在 h2 上，最终章间距与官方一致。 */
+.weui-article { --art-h1: 44rpx; --art-h1-lh: 60rpx; --art-h1-w: 500; --art-h2: 40rpx; --art-h2-lh: 56rpx;
+  --art-h2-w: 500; --art-h3: 34rpx; --art-h3-lh: 48rpx; --art-h3-w: 500; --art-h4: 34rpx; --art-h4-lh: 48rpx;
+  --art-h4-w: 400; --art-body: 34rpx; --art-body-lh: 54rpx; --art-note: 24rpx; --art-note-lh: 40rpx;
+  --art-gap-para: 48rpx; --art-gap-block: 64rpx; --art-gap-section: 96rpx; padding: 96rpx 48rpx;
+  font-size: calc(var(--art-body) * var(--fs, 1)); color: var(--text);
+  line-height: calc(var(--art-body-lh) * var(--fs, 1)); }
 .weui-article__section { margin-bottom: var(--art-gap-section); }
 .weui-article__section .weui-article__section { margin-bottom: var(--art-gap-block); }
 .weui-article__section .weui-article__section .weui-article__section { margin-bottom: var(--art-gap-para); }
-.weui-article__h1 {                        /* 官方 h1：22px / 500 / 居中 / 下距 48px */
-  font-size: calc(var(--art-h1) * var(--fs, 1));
-  line-height: calc(var(--art-h1-lh) * var(--fs, 1));
-  font-weight: var(--art-h1-w);
-  color: var(--text);
-  text-align: center;
-  margin: 0 0 var(--art-gap-section);
-}
-/* 官方 h2 是 20px —— **比正文大一档**，字重 500、下距 16px。
-   「章节彼此分不清」的根因就是把 h2 压回正文档（34rpx）：官方层级靠字号差，字重只是辅助
-   （500 且 Roboto 有真实 Medium 档，不像 600 会被就近映射）。 */
-.weui-article__h2 {
-  font-size: calc(var(--art-h2) * var(--fs, 1));
-  line-height: calc(var(--art-h2-lh) * var(--fs, 1));
-  font-weight: var(--art-h2-w);
-  color: var(--text);
-  margin: var(--art-gap-section) 0 32rpx;
-}
-.weui-article__h3 {                        /* 官方 h3：17px / 500 / 下距 8px */
-  font-size: calc(var(--art-h3) * var(--fs, 1));
-  line-height: calc(var(--art-h3-lh) * var(--fs, 1));
-  font-weight: var(--art-h3-w);
-  color: var(--text);
-  margin: 0 0 16rpx;
-}
-.weui-article__h4 {                        /* 官方 h4：17px / 400 / 下距 4px（靠间距而非字重） */
-  font-size: calc(var(--art-h4) * var(--fs, 1));
-  line-height: calc(var(--art-h4-lh) * var(--fs, 1));
-  font-weight: var(--art-h4-w);
-  color: var(--text);
-  margin: 0 0 8rpx;
-}
-.weui-article__p {                         /* 官方段落：下距 24px */
-  font-size: calc(var(--art-body) * var(--fs, 1));
-  line-height: calc(var(--art-body-lh) * var(--fs, 1));
-  color: var(--text);
-  margin-bottom: var(--art-gap-para);
-}
+.weui-article__h1 { font-size: calc(var(--art-h1) * var(--fs, 1)); line-height: calc(var(--art-h1-lh) * var(--fs, 1));
+  font-weight: var(--art-h1-w); color: var(--text); text-align: center; margin: 0 0 var(--art-gap-section); }
+.weui-article__h2 { font-size: calc(var(--art-h2) * var(--fs, 1)); line-height: calc(var(--art-h2-lh) * var(--fs, 1));
+  font-weight: var(--art-h2-w); color: var(--text); margin: var(--art-gap-section) 0 32rpx; }
+.weui-article__h3 { font-size: calc(var(--art-h3) * var(--fs, 1)); line-height: calc(var(--art-h3-lh) * var(--fs, 1));
+  font-weight: var(--art-h3-w); color: var(--text); margin: 0 0 16rpx; }
+.weui-article__h4 { font-size: calc(var(--art-h4) * var(--fs, 1)); line-height: calc(var(--art-h4-lh) * var(--fs, 1));
+  font-weight: var(--art-h4-w); color: var(--text); margin: 0 0 8rpx; }
+.weui-article__p { font-size: calc(var(--art-body) * var(--fs, 1)); line-height: calc(var(--art-body-lh) * var(--fs, 1));
+  color: var(--text); margin-bottom: var(--art-gap-para); }
 .weui-article__p:last-child { margin-bottom: 0; }
-.weui-article__desc {                      /* 次级说明 14pt（本页暂未使用） */
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text3);
-}
-.weui-article__note {                      /* 注脚 / 免责说明 12pt */
-  font-size: calc(var(--art-note) * var(--fs, 1));
-  line-height: calc(var(--art-note-lh) * var(--fs, 1));
-  color: var(--text3);
-  text-align: justify;
-}
-/* 行内强调（官方 article 无此档，本页自加）：同色加粗 + 深色档提亮到纯白。
-   ① 字重用 700 而非 600 —— Android 系统字体（Roboto）只有 400/500/700 三档，600 会被就近映射、
-      真机可能落到 500/medium（表现为「加粗几乎看不出」）；700 是两端都确定存在的 bold 档。
-      （TDesign Typography 的 strong 正是 600，这也是本页不照搬它数值的原因之一。）
-   ② 深色 --text 只有 80% 白，强调与正文同色时单靠字重区分本就不够（白字在暗底还有光晕扩散），
-      故深色档提亮到 #fff，与正文拉开明确的亮度台阶。 */
-.weui-article__strong {
-  color: var(--text);
-  font-weight: 700;
-}
+.weui-article__note { font-size: calc(var(--art-note) * var(--fs, 1));
+  line-height: calc(var(--art-note-lh) * var(--fs, 1)); color: var(--text3); text-align: justify; }
+.weui-article__strong { color: var(--text); font-weight: 700; }
 @media (prefers-color-scheme: dark) {
   .dm-auto .weui-article__strong { color: #ffffff; }
 }
-
-/* ===== 列表（借 Markdown 的结构语义，视觉保持微信文章的无框无底色） ===== */
-.about-list { margin: 0 0 var(--art-gap-para); }   /* 官方 ul / ol 下距 24px */
-.about-li {
-  position: relative;
-  padding-left: 40rpx;                     /* 官方列表缩进 1.2em ≈ 20px(40rpx) */
-  font-size: calc(var(--art-body) * var(--fs, 1));
-  line-height: calc(var(--art-body-lh) * var(--fs, 1));
-  color: var(--text);
-  margin-bottom: 8rpx;                     /* 官方 li 上下 0.5em(≈17rpx)；这里保持 8rpx —— 阶段参考一屏内 21 行，放大后过长 */
-}
+.about-list { margin: 0 0 var(--art-gap-para); }
+.about-li { position: relative; padding-left: 40rpx; font-size: calc(var(--art-body) * var(--fs, 1));
+  line-height: calc(var(--art-body-lh) * var(--fs, 1)); color: var(--text); margin-bottom: 8rpx; }
 .about-li:last-child { margin-bottom: 0; }
-.about-li::before {
-  content: '•';                            /* 用真正的列表符号，不再手写 · */
-  position: absolute;
-  left: 4rpx; top: 0;
-  color: var(--text3);
-}
-
+.about-li::before { content: '•'; position: absolute; left: 4rpx; top: 0; color: var(--text3); }
 .about-ol { margin: 0 0 var(--art-gap-para); counter-reset: about-ol; }
-.about-oli {
-  position: relative;
-  padding-left: 40rpx;                     /* 悬挂缩进：序号占位与无序列表对齐 */
-  font-size: calc(var(--art-body) * var(--fs, 1));
-  line-height: calc(var(--art-body-lh) * var(--fs, 1));
-  color: var(--text);
-  margin-bottom: 8rpx;
-  counter-increment: about-ol;
-}
+.about-oli { position: relative; padding-left: 40rpx; font-size: calc(var(--art-body) * var(--fs, 1));
+  line-height: calc(var(--art-body-lh) * var(--fs, 1)); color: var(--text); margin-bottom: 8rpx;
+  counter-increment: about-ol; }
 .about-oli:last-child { margin-bottom: 0; }
-.about-oli::before {
-  content: counter(about-ol) '.';          /* 自动编号：增删条目不必手改序号 */
-  position: absolute;
-  left: 0; top: 0;
-  color: var(--text3);
-}
-
-/* ===== 阶段参考（文章内段落式，无卡片框：分层交给 h2 的字号与官方留白） ===== */
-.about-stage { margin-bottom: var(--art-gap-para); }     /* 块距取一个段距（官方嵌套 section） */
+.about-oli::before { content: counter(about-ol) '.'; position: absolute; left: 0; top: 0; color: var(--text3); }
+.about-stage { margin-bottom: var(--art-gap-para); }
 .about-stage:last-child { margin-bottom: 0; }
-.about-stage__name {                       /* 阶段名：同 h3 档（17pt / 500） */
-  font-size: calc(var(--art-h3) * var(--fs, 1));
-  font-weight: var(--art-h3-w);
-  color: var(--text);
-}
-/* 阶段内的条目直接复用全局列表样式，只收窄外边距（阶段名与条目之间） */
+.about-stage__name { font-size: calc(var(--art-h3) * var(--fs, 1)); font-weight: var(--art-h3-w); color: var(--text); }
 .about-stage .about-list { margin: 8rpx 0 0; }
-
-/* ===== 使用说明（方式分区 = 官方嵌套 section，下距 32px） ===== */
 .about-method { margin-bottom: var(--art-gap-block); }
 .about-method:last-child { margin-bottom: 0; }
-
-/* 页内分享按钮已移除（右上角菜单「转发」即入口，与页内按钮功能完全重复）；
-   分享能力只依赖 about.js 的 onShareAppMessage / onShareTimeline 声明，不受影响 */

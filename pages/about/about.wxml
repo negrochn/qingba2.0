@@ -1,10 +1,7 @@
 <view class="container {{fontClass}} {{darkClass}}">
   <view class="weui-article">
-
     <view class="weui-article__h1">3-4岁 · 常规路径</view>
     <view class="weui-article__note">说明：本小程序仅作英语启蒙路线、资源与经验的信息展示，以及个人学习时长的打卡记录，不含课程教学、付费内容及师生互动功能。</view>
-
-    <!-- 路线介绍 -->
     <view class="weui-article__h2">路线介绍</view>
     <view class="weui-article__p">3-4岁的孩子，一般来说，只能走常规路径，因为大循环第一阶段横跨了6个难度，年龄越小的孩子，越容易出现卡认知的情况，表现为：到了牛5-6级别，专注度明显下滑或情节理解困难等等。</view>
     <view class="weui-article__p"><text class="weui-article__strong">所以，对于3-4岁的孩子，常规路线才是更优选择。这个阶段的孩子，往往能普遍接受低级别素材，对低级别素材能保持较好的兴趣度和较高的专注度。家长们只需把握好以下三个核心要点，几乎可确保100%的成功率。</text></view>
@@ -14,8 +11,6 @@
       <view class="about-li">方法用对的前提下，将时间投入到位</view>
     </view>
     <view class="weui-article__p">常规路径共分7个阶段，分为常规1-6阶段+准桥梁阶段，每个阶段的时间投入、准入标准与晋级标准见下一章。</view>
-
-    <!-- 阶段参考 -->
     <view class="weui-article__h2">阶段参考</view>
     <view class="weui-article__section about-stages">
       <view class="about-stage">
@@ -75,11 +70,7 @@
         </view>
       </view>
     </view>
-
     <view class="weui-article__p">其中，<text class="weui-article__strong">时间投入是最核心的标准，甚至可以当作唯一的晋级标准</text>。当时间投入不够时，孩子的听力水平大概率是到不了对应水平的。<text class="weui-article__strong">若时间投入不够，哪怕测试结果达标，晋级也需谨慎，因为时间投入是实打实的，但测试结果可能存在误差。</text>如果时间投入到位，且测试结果也达标，则可放心晋级。</view>
-
-    <!-- 逐阶段素材与要点（数据驱动：与阶段详情页同源，分组按官方 GROUP_ORDER 排序，
-         熏听等空占位分组不出现；要点行内高亮与阶段页同一渲染通道） -->
     <view class="weui-article__h2">逐阶段素材与要点</view>
     <view class="weui-article__section about-stages">
       <view class="about-stage" wx:for="{{stages}}" wx:key="stage_name" wx:for-item="st">
@@ -95,11 +86,8 @@
         </block>
       </view>
     </view>
-
-    <!-- 使用说明 -->
     <view class="weui-article__h2">使用说明</view>
     <view class="weui-article__section about-methods">
-
       <view class="about-method">
         <view class="weui-article__h3">方式一：亲子共读</view>
         <view class="weui-article__p">· 参考方式：<text class="weui-article__strong">孩子专注的看图和听，家长读英文（也可用点读笔点英文）</text></view>
@@ -112,7 +100,6 @@
           <view class="about-oli">不同于常规路线1.0版，2.0版<text class="weui-article__strong">不再要求某一个素材一定重复3遍</text>，而是只要孩子喜欢，就可多重复，不设上限，若孩子重复腻了，则可横向换同级别其他素材。</view>
         </view>
       </view>
-
       <view class="about-method">
         <view class="weui-article__h3">方式二：看动画</view>
         <view class="weui-article__p">· 参考方式：选择和孩子难度贴近的动画，<text class="weui-article__strong">每天20-30分钟！常规4之前，动画可只看不听或少量听，如果孩子接受重复看，可多看多听，不用限制孩子喜欢素材的重复遍数！</text></view>
@@ -125,7 +112,6 @@
         <view class="weui-article__p">有不少家长办理了小小优趣Svip的会员，里面有一个成长计划，可以看动画，然后玩一玩里面自带的几个游戏，可用来加强和巩固！</view>
         <view class="weui-article__p">目前在<text class="weui-article__strong">phase13及之前</text>的成长计划（小猪佩奇之前），推荐的动画都还比较合理，<text class="weui-article__strong">phase13以后</text>的成长计划不少动画难度突然拔高太多。所以如果家长想跟成长计划的话，<text class="weui-article__strong">phase13及以前的可以参考下文素材篇中推荐的级别去对应使用。</text></view>
       </view>
-
       <view class="about-method">
         <view class="weui-article__h3">方式三：听音频</view>
         <view class="weui-article__p">· 参考方式：<text class="weui-article__strong">读过的分级，看过的动画，如果孩子不排斥，都可让孩子听一听（动画音频的切入成功率会更高一些）！</text></view>
@@ -138,8 +124,6 @@
         <view class="weui-article__p"><text class="weui-article__strong">亲子共读×1 + 动画×1 + 音频×(0.5或0.8)</text></view>
         <view class="weui-article__p">亲子共读和看动画（或用融合app）时间可按1:1计算，听音频时间需在有效时间基础上进一步打折，<text class="weui-article__strong">牛1-2阶段，可听音频但不计入；牛3阶段，×0.5；牛4阶段及以后，×0.8</text>。当素材难度级别超出孩子水平2个级别+，直接无效，不计入！</view>
       </view>
-
     </view>
-
   </view>
 </view>

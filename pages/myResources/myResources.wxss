@@ -1,363 +1,42 @@
-/* 「我的资源」页
-   分组沿用阶段详情页原语（.res-wrap / .res-list / .rg-*），弹窗外壳走 half-sheet、内容用 form-card 令牌 */
-page {
-  background: var(--bg);
-
-  /* ====== 分组彩色圆点 / 名称色（与阶段详情页保持一致，扁平纯色无外发光） ====== */
-  --dot-mpb: #e74c3c;   /* 主线绘本 */
-  --dot-mgr: #e67e22;   /* 主线分级 */
-  --dot-man: #f1c40f;   /* 主线动画 */
-  --dot-sgr: #2ecc71;   /* 辅线分级 */
-  --dot-san: #1abc9c;   /* 辅线动画 */
-  --dot-fex: #3498db;   /* 趣味拓展 */
-  --dot-sex: #9b59b6;   /* 科普拓展 */
-  --dot-fap: #8e44ad;   /* 融合APP */
-  --dot-lis: #607d8b;   /* 熏听（蓝灰，与其它分类拉开） */
-  --dot-def: #888888;   /* 默认 */
-}
-
-/* 深色：分类色提亮（仅一处覆盖，免去逐条 .dm-dark） */
-.dm-dark {
-  --dot-mpb: #ff6b6b;
-  --dot-mgr: #f5b041;
-  --dot-man: #f7dc6f;
-  --dot-sgr: #58d68d;
-  --dot-san: #48c9b0;
-  --dot-fex: #5dade2;
-  --dot-sex: #bb8fce;
-  --dot-fap: #af7ac5;
-  --dot-lis: #90a4ae;
-  --dot-def: #b2b2b2;
-}
-
-@media (prefers-color-scheme: dark) {
-  .dm-auto {
-    --dot-mpb: #ff6b6b;
-    --dot-mgr: #f5b041;
-    --dot-man: #f7dc6f;
-    --dot-sgr: #58d68d;
-    --dot-san: #48c9b0;
-    --dot-fex: #5dade2;
-    --dot-sex: #bb8fce;
-    --dot-fap: #af7ac5;
-    --dot-lis: #90a4ae;
-    --dot-def: #b2b2b2;
-  }
-}
-
-/* ====== 资源分组（与阶段详情页同原语） ====== */
-.res-wrap {
-  background: var(--card);
-  position: relative;
-  overflow: hidden;
-}
-
-/* 每个分组块底部通栏分割线，分隔相邻分组（展开/折叠都生效）
-   容器自身不能用 transform（会连带缩放整组内容），故由伪元素单独画线 */
-.res-list { position: relative; }
-.res-list::after {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-}
-.res-list:last-child::after { display: none; }
-
-/* 分组头「排序」入口（右侧小按钮，catchtap 不触发折叠） */
-.rg-sort {
-  flex-shrink: 0;
-  margin-right: 8rpx;
-  padding: 6rpx 16rpx;
-  border: 1rpx solid var(--divider);
-  border-radius: 8rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  color: var(--text2);
-}
-
-/* 分组头（左：彩色圆点 + 标签 + 数量；右：折叠箭头） */
-.rg-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 110rpx;
-  padding: 24rpx 32rpx;
-}
-.rg-head-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+@import "../../styles/resource-groups.wxss";
+page { background: var(--bg); }
+.rg-sort { flex-shrink: 0; margin-right: 8rpx; padding: 6rpx 16rpx; border: 1rpx solid var(--divider);
+  border-radius: 8rpx; font-size: calc(24rpx * var(--fs, 1)); color: var(--text2); }
 .rg-head-right { display: flex; align-items: center; flex-shrink: 0; margin-left: 16rpx; }
-.rg-head-active:active {
-  background: var(--cell-active);
-  border-radius: 12rpx;
-}
-
-.rg-dot {
-  width: 14rpx;
-  height: 14rpx;
-  border-radius: 50%;
-  margin-right: 12rpx;
-  flex-shrink: 0;
-  background: var(--dot-def);
-}
-.rg-dot-main_picture_books { background: var(--dot-mpb); }
-.rg-dot-main_graded_readers { background: var(--dot-mgr); }
-.rg-dot-main_animations { background: var(--dot-man); }
-.rg-dot-sub_graded_readers { background: var(--dot-sgr); }
-.rg-dot-sub_animations { background: var(--dot-san); }
-.rg-dot-fun_extensions { background: var(--dot-fex); }
-.rg-dot-science_extensions { background: var(--dot-sex); }
-.rg-dot-fusion_apps { background: var(--dot-fap); }
-.rg-dot-listening_audio { background: var(--dot-lis); }
-
-.rg-label {
-  flex: 1;
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-}
-.rg-label-main_picture_books { color: var(--dot-mpb); }
-.rg-label-main_graded_readers { color: var(--dot-mgr); }
-.rg-label-main_animations { color: var(--dot-man); }
-.rg-label-sub_graded_readers { color: var(--dot-sgr); }
-.rg-label-sub_animations { color: var(--dot-san); }
-.rg-label-fun_extensions { color: var(--dot-fex); }
-.rg-label-science_extensions { color: var(--dot-sex); }
-.rg-label-fusion_apps { color: var(--dot-fap); }
-.rg-label-listening_audio { color: var(--dot-lis); }
-.rg-label-default { color: var(--text3); }
-
-/* 「已隐藏」标记：该分组当前不可见（如熏听开关关闭），但资源仍在、可正常管理 */
-.rg-hidden {
-  flex-shrink: 0;
-  margin-left: 8rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  color: var(--text2);
-  background: var(--cell-active);
-}
-
-/* 隐藏分组在列表中的说明行（仅管理页出现） */
-.mr-hidden-tip {
-  padding: 16rpx 32rpx 24rpx;
-  font-size: calc(24rpx * var(--fs, 1));
-  line-height: 1.5;
-  color: var(--text3);
-}
-
-.rg-count {
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text3);
-}
-
-/* 展开 / 折叠图标：展开态 icon-fold（提示可收起）、折叠态 icon-unfold（提示可展开），直接切换不旋转 */
-.rg-arrow {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text3);
-}
-
-/* 展开内容区（扁平，顶部细分隔线） */
-.rg-body {
-  position: relative;
-  background: var(--card);
-  overflow: hidden;
-}
-.rg-body::before {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  pointer-events: none;
-}
-
-/* ====== 左滑操作（同打卡记录页原语；官方 = 隐藏钮，自定义 = 隐藏 + 删除） ====== */
-.swipe-wrap {
-  position: relative;
-  overflow: hidden;
-  background: var(--card);
-}
-
-/* 行间分隔线：与全局 .weui-cell 内线一致（left 32rpx，首行无） */
-.swipe-wrap::before {
-  content: ' ';
-  position: absolute;
-  left: 32rpx;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  z-index: 2;
-}
+.rg-hidden { flex-shrink: 0; margin-left: 8rpx; padding: 2rpx 10rpx; border-radius: 6rpx;
+  font-size: calc(24rpx * var(--fs, 1)); color: var(--text2); background: var(--cell-active); }
+.mr-hidden-tip { padding: 16rpx 32rpx 24rpx; font-size: calc(24rpx * var(--fs, 1)); line-height: 1.5;
+  color: var(--text3); }
+.swipe-wrap { position: relative; overflow: hidden; background: var(--card); }
+.swipe-wrap::before { content: ' '; position: absolute; left: 32rpx; right: 0; top: 0; height: 1px;
+  background: var(--divider); transform: scaleY(0.5); transform-origin: top; z-index: 2; }
 .swipe-wrap:first-child::before { display: none; }
-
-/* fg 内的 cell 不再画自己的顶线，避免与上面那条重复 */
 .rg-body .swipe-fg::before { display: none; }
-
-/* 左滑露出的操作层：宽度由行内 style 按 it._w 给（150 / 300rpx），
-   按钮色与 --danger 同口径取固定色、不随深浅变化（隐藏 = WeUI ORANGE，删除 = WeUI RED） */
-.swipe-bg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 150rpx;
-  display: flex;
-  align-items: stretch;
-}
-.swipe-act {
-  width: 150rpx;
-  height: 100%;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(34rpx * var(--fs, 1));
-  font-weight: 500;
-}
+.swipe-bg { position: absolute; top: 0; bottom: 0; right: 0; width: 150rpx; display: flex; align-items: stretch; }
+.swipe-act { width: 150rpx; height: 100%; color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: calc(34rpx * var(--fs, 1)); font-weight: 500; }
 .swipe-act-hide { background: #FA9D3B; }
-.swipe-act-restore { background: #C7C7CC; }   /* 隐藏行的恢复钮：非破坏 = WeUI 中性灰（同孩子管理「改名」钮） */
+.swipe-act-restore { background: #C7C7CC; }
 .swipe-act-del { background: var(--danger); }
-
-/* 前景行（必须不透明，否则会透出底下的操作层） */
-.swipe-fg {
-  position: relative;
-  background: var(--card);
-  z-index: 1;
-}
-
-/* 「自定义」角标：官方资源无标记，靠差异区分可编辑性（「已隐藏」角标复用同款） */
-.mr-badge {
-  display: inline-block;
-  margin-left: 12rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
-  font-size: calc(22rpx * var(--fs, 1));
-  color: var(--text2);
-  background: var(--cell-active);
-  vertical-align: middle;
-}
-
-/* 隐藏行：名称弱色（状态由「已隐藏」角标表达），左滑「恢复」就地还原 */
+.swipe-fg { position: relative; background: var(--card); z-index: 1; }
+.mr-badge { display: inline-block; margin-left: 12rpx; padding: 2rpx 10rpx; border-radius: 6rpx;
+  font-size: calc(22rpx * var(--fs, 1)); color: var(--text2); background: var(--cell-active); vertical-align: middle; }
 .swipe-fg-hidden .weui-cell__bd { color: var(--text3); }
-
-/* 口径说明条已删：隐藏成功有 toast 即时告知「页底可恢复」，自定义可编辑由行箭头自明 */
-
-/* 空态 */
-.mr-empty {
-  padding: 120rpx 64rpx 40rpx;
-  text-align: center;
-}
-.mr-empty-text {
-  font-size: calc(34rpx * var(--fs, 1));
-  color: var(--text);
-}
-.mr-empty-tip {
-  margin-top: 16rpx;
-  font-size: calc(28rpx * var(--fs, 1));
-  color: var(--text3);
-  line-height: 1.6;
-}
-
-/* ====== 主操作固定底部 ======
-   资源无上限、列表可很长（折叠只是缓解），流内按钮会被顶出屏幕：常驻底部才可达，
-   口径同 resourceSort 的「恢复默认」。但不照搬其 flex+scroll-view 方案——
-   行有左滑手势，原生页面滚动最稳，故用 position: fixed 浮层。
-   顶线划清与滚动内容的边界；safe-area 自兜；层级远低于 half-sheet（1000） */
-.mr-add-area {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 10;
-  margin: 0;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background: var(--bg);
-}
-.mr-add-area::before {
-  content: ' ';
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--divider);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  pointer-events: none;
-}
-/* 预留按钮条高度 + 呼吸位，防最后一行被浮层挡住（含 safe-area） */
+.mr-empty { padding: 120rpx 64rpx 40rpx; text-align: center; }
+.mr-empty-text { font-size: calc(34rpx * var(--fs, 1)); color: var(--text); }
+.mr-empty-tip { margin-top: 16rpx; font-size: calc(28rpx * var(--fs, 1)); color: var(--text3); line-height: 1.6; }
+.mr-add-area { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom)); background: var(--bg); }
+.mr-add-area::before { content: ' '; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--divider); transform: scaleY(0.5); transform-origin: top; pointer-events: none; }
 .container { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
-
-/* 已隐藏资源恢复区已下线：隐藏项原位淡化展示，左滑「恢复」就地还原（见 js refresh 注释） */
-
-/* 组内拖拽排序样式已迁到 pages/resourceSort（独立排序页） */
-
-/* 添加 / 编辑 弹窗的外壳（蒙层 / 面板 / 抓手 / 头部 / 操作区容器）已迁到
-   components/half-sheet，本页只保留弹层内的内容样式（form-card 一族） */
-
-/* 表单卡片 / 行 / 控件：已收敛到 app.wxss 的「弹层表单」原语（原先本页存了一份）；
-   行内只读值原为 .form-value-text，与 .form-static 等价（右对齐由 .form-right 负责），已合并 */
-
-/* 弹窗按钮的等宽由全局 .weui-btn-area_inline 提供，间距由 half-sheet 的 .hsc-footer 承担 */
-
-/* ====== 阶段索引条（右侧浮层；TDesign Indexes 同款交互、按「借做法不引包」自研） ======
-   z-index 1 与行前景（.swipe-fg）同级、DOM 靠后故浮于普通行之上（通讯录同形态，
-   无底色直接叠在 cell 上）；滑开 / 拖动中的行整行提升（.swipe-wrap-up = 3），
-   右缘露出的隐藏 / 删除钮不会被条盖住。颜色全走变量，深浅色自动适配 */
-.idx-bar {
-  position: fixed;
-  right: 6rpx;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8rpx 4rpx;
-  transition: opacity 0.15s ease;
-}
-/* 左滑拖动 / 滑开保持：整条渐隐让出右侧操作区；pointer-events 同步摘除，防隐后误触 */
-.idx-bar-hide {
-  opacity: 0;
-  pointer-events: none;
-}
-.idx-item {
-  width: 44rpx;
-  height: 44rpx;
-  line-height: 44rpx;
-  text-align: center;
-  font-size: calc(24rpx * var(--fs, 1));
-  /* FG-1 次级：比主文字轻一档（浮层不抢正文），比 FG-2 占位色清晰（真机可读） */
-  color: var(--text2);
-}
-/* 项间隔 2px（TDesign 同款）：相邻选择器让首项不空，圆点高亮不上下贴边 */
+.idx-bar { position: fixed; right: 6rpx; top: 50%; transform: translateY(-50%); z-index: 1; display: flex;
+  flex-direction: column; align-items: center; padding: 8rpx 4rpx; transition: opacity 0.15s ease; }
+.idx-bar-hide { opacity: 0; pointer-events: none; }
+.idx-item { width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center; font-size: calc(24rpx * var(--fs, 1));
+  color: var(--text2); }
 .idx-item + .idx-item { margin-top: 4rpx; }
-/* 触摸命中项：品牌绿圆点白字（气泡同色系，确认「现在摸到哪项」）；
-   44×44 方形 + 50% = 正圆——定宽防字体放大把项撑成横胶囊 */
-.idx-item-active {
-  background: var(--brand);
-  color: #fff;
-  border-radius: 50%;
-}
-
-/* 位移非零（拖动中 / 滑开保持）的行整行提升：右缘操作层（.swipe-bg）浮在索引条
-   （z-index 1）之上。按住不动不提升（wxml 条件保证）——按下态不得盖住索引条 */
+.idx-item-active { background: var(--brand); color: #fff; border-radius: 50%; }
 .swipe-wrap-up { z-index: 3; }
-
-/* 按住气泡：条左侧的短名胶囊（常规1 / 前置 / 调牛N / 标牛N / 三阶），
-   top 由 js 按命中项实测换算（px 口径），品牌绿底白字，松手消失 */
-.idx-tip {
-  position: fixed;
-  right: 96rpx;
-  transform: translateY(-50%);
-  z-index: 20;
-  padding: 10rpx 24rpx;
-  border-radius: 10rpx;
-  background: var(--brand);
-  font-size: calc(28rpx * var(--fs, 1));
-  color: #fff;
-}
+.idx-tip { position: fixed; right: 96rpx; transform: translateY(-50%); z-index: 20; padding: 10rpx 24rpx;
+  border-radius: 10rpx; background: var(--brand); font-size: calc(28rpx * var(--fs, 1)); color: #fff; }

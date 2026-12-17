@@ -1,28 +1,5 @@
-/* ============================================================
-   iconfont 字形定义（Project id 5231154）
-
-   本文件只定义 .iconfont / .icon-* 类，由 app.wxss 与自定义组件共同 @import。
-   @font-face 字族注册**刻意保留在 app.wxss**（webview 级全局生效），不放本文件 ——
-   否则 base64 data URI 会被多份复制，包体积成倍膨胀（wxss 也不支持本地字体
-   url() 引用，只能 base64，见 app.wxss 顶部）。
-
-   维护说明（唯一权威 = assets/fonts/iconfont.css）：
-   在 iconfont.cn 增删图标后重新下载，把下载包里的 iconfont.css 的类表
-   **逐字复制**到本文件（.iconfont 基类 + 全部 .icon-*:before），把
-   iconfont.ttf / iconfont.woff 覆盖到 assets/fonts/，再跑
-   scripts/gen_iconfont_base64.ps1 输出 base64 并替换 app.wxss @font-face 的 src。
-
-   ⚠️ 不要用 ttf 内置 post 表的 glyph 名反推映射——它是陈旧缓存，
-   与线上项目不同步（2026-10 实测全部错位，upstage 的 post 名甚至是
-   丢失状态）；官方下载包里的 iconfont.css 才与字体真实对应。
-   ============================================================ */
-.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 32rpx;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+.iconfont { font-family: "iconfont" !important; font-size: 32rpx; font-style: normal;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .icon-upstage:before { content: "\e70f"; }
 .icon-pic:before { content: "\e69b"; }
 .icon-share:before { content: "\e6f3"; }

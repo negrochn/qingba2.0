@@ -1,6 +1,1 @@
-/* 设置页 - WeUI 风格分组列表，组件原语见全局 app.wxss（.weui-cells / .weui-cell 等） */
-page {
-  background: var(--bg);
-}
-
-
+page { background: var(--bg); }

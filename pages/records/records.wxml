@@ -1,5 +1,4 @@
 <view class="container {{fontClass}} {{darkClass}}">
-  <!-- 头部：阶段选择器（与我的统计页同款，全页按所选阶段展示）+ 阶段摘要 + 补录入口 -->
   <view class="section-head" wx:if="{{stageNames.length}}">
     <picker mode="selector" range="{{stageNames}}" value="{{stageIndex}}" bindchange="onStageChange">
       <view class="stage-picker">
@@ -7,40 +6,23 @@
         <text class="stage-picker-arrow">▾</text>
       </view>
     </picker>
-    <!-- 该阶段摘要：X条，Z小时（熏听折算口径，与我的统计页一致） -->
     <view class="record-summary" wx:if="{{summary}}">{{summary}}</view>
     <view class="overview-add" bindtap="goBackfill">
       <text class="overview-add-icon">＋</text>
       <text>补录</text>
     </view>
   </view>
-
   <view class="record-section" wx:if="{{records.length > 0}}">
     <view class="record-list">
       <block wx:for="{{records}}" wx:key="id" wx:for-item="r" wx:for-index="idx">
-        <view
-          class="swipe-wrap"
-          data-idx="{{idx}}"
-          bindtouchstart="onTouchStart"
-          bindtouchmove="onTouchMove"
-          bindtouchend="onTouchEnd"
-        >
+        <view class="swipe-wrap" data-idx="{{idx}}" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd">
           <view class="swipe-bg">
-            <view
-              class="swipe-edit"
-              catchtap="editRecord"
-              data-id="{{r.id}}"
-            >编辑</view>
-            <view
-              class="swipe-del"
-              catchtap="deleteRecord"
-              data-id="{{r.id}}"
-            >删除</view>
+            <view class="swipe-edit" catchtap="editRecord" data-id="{{r.id}}">编辑</view>
+            <view class="swipe-del" catchtap="deleteRecord" data-id="{{r.id}}">删除</view>
           </view>
-          <view
-            class="swipe-fg record-row"
-            style="transform: translateX({{r._dx}}rpx); transition: {{r._anim ? 'transform 0.25s ease' : 'none'}};"
-          >
+          <view class="swipe-fg record-row"
+            style="transform: translateX({{r._dx}}rpx); transition: {{r._anim ? 'transform 0.25s ease' : 'none'}};">
             <view class="record-avatar">{{r.firstChar}}</view>
             <view class="record-main">
               <view class="record-line1">
@@ -49,14 +31,12 @@
               </view>
               <view class="record-line2">
                 <view class="record-tags">
-                  <!-- 页面已按阶段筛选，行内不再重复展示阶段名 -->
                   <text class="weui-tag tag-group-{{r.groupKey}}">{{r.groupLabel}}</text>
                   <text class="weui-tag record-backfill" wx:if="{{r.backfilled}}">补录</text>
                   <text class="weui-tag record-remark" wx:if="{{r.remark}}">{{r.remark}}</text>
                 </view>
                 <view class="record-duration">
                   <text>{{r.durationText}}</text>
-                  <!-- 熏听记录：时长后跟折算标记（×0.5 / ×0.8 / 不计入），与打卡弹窗一致 -->
                   <text class="record-factor" wx:if="{{r.factorText}}">{{r.factorText}}</text>
                 </view>
               </view>
@@ -66,7 +46,6 @@
       </block>
     </view>
   </view>
-
   <view class="empty-wrap" wx:else>
     <view class="empty-icon">📖</view>
     <view class="empty-text">该阶段暂无打卡记录</view>
